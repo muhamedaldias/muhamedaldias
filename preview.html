@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Field Notes — Muhammad Faisal Al-Da’is</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f4ed;--paper:#fffdf7;--text:#2c251d;--muted:#625647;--accent:#923c26;--line:#e4d9c8;--surface:#efe9dc}
+@media(prefers-color-scheme:dark){:root{--bg:#181713;--paper:#211e19;--text:#f6efe2;--muted:#caBda9;--accent:#ffad8e;--line:#534a40;--surface:#2b271f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{width:min(928px,100% - 2rem);margin:2.5rem auto}header,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}header>img{width:100%;display:block;border-radius:0}.intro,.panel{padding:clamp(1.1rem,4vw,2.1rem)}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}h1{font:clamp(1.8rem,5vw,3rem)/1.1 Georgia,serif;margin:.35rem 0 .7rem}h2{font:1.7rem/1.2 Georgia,serif;margin:.3rem 0 .6rem}h3{font-size:1.09rem}.lede{max-width:57ch;color:var(--muted)}a{color:var(--accent);text-underline-offset:.22em}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.small{font:700 .75rem/1.4 ui-monospace,monospace;letter-spacing:.13em;color:var(--accent);text-transform:uppercase}nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}nav a,button{border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--surface);font:600 .9rem/1.2 system-ui,sans-serif;padding:.55rem .7rem;text-decoration:none}nav a:hover,button:hover{border-color:var(--accent)}button{cursor:pointer}.panel{margin-top:.95rem}.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:.8rem}.list article{padding:.9rem;border:1px solid var(--line);border-radius:10px}.list p,.hint,.panel>p{color:var(--muted);margin-top:.4rem}.trail-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;align-items:center}picture{display:block;margin:.7rem 0 .15rem}picture img{display:block;width:100%;height:auto}details{margin:1rem .2rem;color:var(--muted)}summary{cursor:pointer}footer{font-size:.8rem;color:var(--muted);margin:1rem 0}@media(max-width:630px){main{margin:1rem auto}.list{grid-template-columns:1fr}.intro{padding:1.1rem}}
+</style></head>
+<body><main>
+<header>
+<img src="assets/signal-header.svg" width="880" height="230" alt="">
+<div class="intro"><p class="small">Field Notes / Independent profile preview</p><h1>Muhammad Faisal Al-Da’is</h1>
+<p class="lede">I build offline computer vision tools and Arabic–English software workflows. I’m interested in systems that show their evidence.</p>
+<nav aria-label="Profile links"><a href="https://muhamedaldias-portfolio.vercel.app/">Portfolio ↗</a><a href="https://www.linkedin.com/in/muhammed-aldias">LinkedIn ↗</a><a href="https://x.com/muhamedaldias">X ↗</a></nav></div>
+</header>
+<section class="panel"><p class="small">01 / Featured research</p><h2><a href="https://github.com/muhamedaldias/ugritic">Ugritic ↗</a></h2>
+<p>An offline research prototype that detects Ugaritic signs in tablet photos and reconstructs lines and words on-device. <a href="https://github.com/muhamedaldias/ugritic/commit/6069e2b5c5f605a3c57d3ca6f388dc0982102032">Training and evaluation notebook</a>.</p></section>
+<section class="panel"><p class="small">02 / Selected work</p><div class="list">
+<article><h3><a href="https://github.com/muhamedaldias/luen">Lumen</a></h3><p>Browser photo editor with layers, masks and on-device background removal.</p></article>
+<article><h3><a href="https://github.com/muhamedaldias/translator">Translation Pack</a></h3><p>Terminology, placeholder preservation and quality checks across English and Arabic.</p></article>
+<article><h3><a href="https://github.com/muhamedaldias/culturaldna-matchmaker">CulturalDNA</a></h3><p>An agent-assisted prototype for recommendations you can inspect.</p></article>
+</div></section>
+<section class="panel"><div class="trail-head"><div><p class="small">03 / Public contribution trail</p><h2>Watch the snake</h2></div><button type="button" id="replay">Replay snake</button></div>
+<picture id="trail"><source media="(prefers-color-scheme:dark)" srcset="assets/snake-dark.svg"><img src="assets/snake-light.svg" alt="Purple snake traveling across green cells of the public contribution calendar."></picture>
+<p class="hint" id="motion-note">A snapshot of the public calendar. Motion stops after one pass.</p></section>
+<details><summary lang="ar">نبذة بالعربية</summary><p lang="ar" dir="rtl">أنا محمد فيصل الدعيس. أبني أدوات للرؤية الحاسوبية تعمل على الجهاز، وأدوات للبرمجيات والترجمة بين العربية والإنجليزية.</p></details>
+<footer>Standalone preview · Not connected to the existing GitHub profile · Snake concept inspired by <a href="https://github.com/Platane/snk">Platane/snk</a>.</footer>
+</main><script>
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const btn = document.querySelector('#replay');
+const note = document.querySelector('#motion-note');
+function reflectMotion(){
+ btn.disabled=reduced.matches;
+ note.textContent=reduced.matches?'Reduced motion is on. The static contribution calendar is shown.':'A snapshot of the public calendar. Motion stops after one pass.';
+}
+btn.addEventListener('click',()=>{
+ const p=document.querySelector('#trail');
+ const roots=['assets/snake-dark.svg','assets/snake-light.svg'];
+ const suffix='?replay='+Date.now();
+ p.querySelector('source').srcset=roots[0]+suffix;
+ p.querySelector('img').src=roots[1]+suffix;
+});
+reflectMotion();
+reduced.addEventListener('change',reflectMotion);
+</script></body></html>

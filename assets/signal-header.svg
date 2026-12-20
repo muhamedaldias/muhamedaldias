@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-labelledby="title desc">
+<title id="title">SIGNAL / FIELD NOTES</title>
+<desc id="desc">A warm research archive banner with cuneiform-inspired wedges in a scanning frame.</desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d1c4b0" stroke-width=".6"/></pattern><g id="w"><path d="M0 0 17 -5V5Z"/><path d="M15 -1h21v2H15Z"/></g><clipPath id="clip"><rect x="620" y="22" width="236" height="186" rx="10"/></clipPath></defs>
+<rect width="880" height="230" rx="16" fill="#f1eadc"/>
+<rect x="620" y="22" width="236" height="186" rx="10" fill="url(#grid)" stroke="#d1c4b0"/>
+<path d="M27 65V27H65M815 203h36v-36" fill="none" stroke="#a2442a" stroke-width="2"/>
+<text x="55" y="64" fill="#82351f" font-family="monospace" font-size="17" letter-spacing="5">01 / SELECTED WORK</text>
+<text x="52" y="130" fill="#28231d" font-family="Georgia, serif" font-size="63" letter-spacing="-1">Field Notes</text>
+<path d="M56 152H549" stroke="#c2b49d"/>
+<text x="56" y="185" fill="#584c3f" font-family="monospace" font-size="16" letter-spacing="2.5">MUHAMMAD FAISAL AL-DA’IS</text>
+<g fill="#6f4632"><use href="#w" transform="translate(652 67)rotate(12)"/><use href="#w" transform="translate(662 78)rotate(62)"/><use href="#w" transform="translate(724 78)rotate(-16)"/><use href="#w" transform="translate(747 96)rotate(82)"/><use href="#w" transform="translate(783 65)rotate(45)"/><use href="#w" transform="translate(807 106)rotate(89)"/><use href="#w" transform="translate(655 137)rotate(-12)"/><use href="#w" transform="translate(690 160)rotate(52)"/><use href="#w" transform="translate(729 135)rotate(18)"/><use href="#w" transform="translate(781 143)rotate(-13)"/></g>
+<path d="M640 49h18m-18 0v16m193-16h-16m16 0v16m-193 109h18m-18 0v-16m193 16h-16m16 0v-16" fill="none" stroke="#a2442a" stroke-width="1.5"/>
+<text x="739" y="193" fill="#82351f" font-family="monospace" text-anchor="middle" font-size="10" letter-spacing="2">SPECIMEN / ILLUSTRATION</text>
+</svg>
