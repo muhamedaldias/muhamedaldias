@@ -5,10 +5,6 @@
 
 # Muhammad Faisal Al-Da’is
 
-I build **offline computer-vision tools** and **Arabic–English software workflows**. I like software that makes its work visible: the sign it detected, the layer it edited, or the translation check that caught a mistake.
-
-[Portfolio ↗](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn ↗](https://www.linkedin.com/in/muhammed-aldias) · [X ↗](https://x.com/muhamedaldias) · [Instagram ↗](https://www.instagram.com/muhamedaldias/)
-
 ### ■ about  ·  `git log --graph`
 
 ```text
