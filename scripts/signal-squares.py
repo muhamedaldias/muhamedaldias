@@ -81,7 +81,7 @@ def svg(w,h,title,desc,c,body):
 .shimmer{{opacity:0;animation:glint 12.5s ease both infinite}}
 @keyframes signal{{0%{{opacity:0}} 4%{{opacity:.24}} 10%,83%{{opacity:1}} 89%{{opacity:.18}} 94%,100%{{opacity:0}}}}
 @keyframes glint{{0%,4%,18%,77%,100%{{opacity:0}} 8%{{opacity:.19}} 14%{{opacity:.1}} 83%{{opacity:.13}}}}
-@media(prefers-reduced-motion:reduce){{.build,.shimmer{{opacity:0;animation:none}} .shimmer{{opacity:0}}}}
+@media(prefers-reduced-motion:reduce){{.build{{animation:none;opacity:1}} .shimmer{{animation:none;opacity:0}}}}
 </style>
 <g font-family="{FONT}">{rect(0,0,w,h,c["bg"],13, f'stroke="{c["line"]}" stroke-width="2"')}
 {body}</g></svg>
