@@ -3,11 +3,12 @@
 import argparse
 from base64 import b64encode
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -26,34 +27,85 @@ THEMES = {
                   cells=["#ead6cc","#e8a697","#cc645e","#a83846","#811e31"],
                   portrait=["#e9cfc5","#e9a69b","#de7c73","#c35755","#aa3947","#8e263a","#6d182d"]),
 }
+CALENDAR_URL = "https://github.com/users/muhamedaldias/contributions"
+WINDOW = 365
+
+
 class CalendarParser(HTMLParser):
+    """Read dates/levels from day cells and counts from their GitHub tooltips."""
+
     def __init__(self):
         super().__init__()
         self.days = {}
+        self.ids = {}
+        self.counts = {}
+        self.tooltip = None
+
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "td" and "data-date" in a and "data-level" in a:
+            day = a["data-date"]
+            ident = a.get("id")
             level = int(a["data-level"])
-            if level in range(5):
-                self.days[a["data-date"]] = level
+            if not ident or ident in self.ids or day in self.days or level not in range(5):
+                raise ValueError("Unexpected or duplicate GitHub calendar cell")
+            self.days[day] = level
+            self.ids[ident] = day
+        elif tag == "tool-tip" and a.get("for", "").startswith("contribution-day-component-"):
+            self.tooltip = (a["for"], [])
 
-def validate(days):
-    if not 350 <= len(days) <= 380:
-        raise ValueError("Expected a full year of public daily contribution levels")
+    def handle_data(self, data):
+        if self.tooltip:
+            self.tooltip[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "tool-tip" or not self.tooltip:
+            return
+        ident, parts = self.tooltip
+        self.tooltip = None
+        message = " ".join("".join(parts).split())
+        m = re.match(r"(No|[0-9][0-9,]*) contributions? on ", message, re.I)
+        if m:
+            if ident in self.counts:
+                raise ValueError("Duplicate GitHub calendar tooltip")
+            self.counts[ident] = 0 if m[1].lower() == "no" else int(m[1].replace(",", ""))
+
+
+def validate(snapshot):
+    days, counts = snapshot["days"], snapshot["counts"]
     keys = sorted(map(date.fromisoformat, days))
-    if keys[-1] - keys[0] != timedelta(days=len(keys)-1) or any(type(l) is not int or l not in range(5) for l in days.values()):
-        raise ValueError("Calendar is not consecutive or has invalid levels")
+    if len(keys) != WINDOW or keys[-1] - keys[0] != timedelta(days=WINDOW-1):
+        raise ValueError("Expected exactly 365 consecutive days")
+    if set(days) != set(counts) or any(type(n) is not int or n < 0 for n in counts.values()):
+        raise ValueError("Missing or invalid daily contribution counts")
+    if any(type(l) is not int or l not in range(5) or bool(l) != bool(counts[k]) for k,l in days.items()):
+        raise ValueError("Calendar intensity and counts disagree")
     return keys
 
-def refresh(file):
-    req = Request("https://github.com/users/muhamedaldias/contributions", headers={"User-Agent": "SIGNAL-Squares/2"})
-    with urlopen(req, timeout=20) as res:
-        raw = res.read(2_000_000).decode()
+
+def parse_calendar(raw, through):
     parser = CalendarParser()
     parser.feed(raw)
-    validate(parser.days)
-    snapshot = dict(source="https://github.com/users/muhamedaldias/contributions", days=parser.days)
+    parser.close()
+    dates = [(through-timedelta(days=i)).isoformat() for i in range(WINDOW-1,-1,-1)]
+    day_to_id = {day:ident for ident,day in parser.ids.items()}
+    try:
+        days = {day:parser.days[day] for day in dates}
+        counts = {day:parser.counts[day_to_id[day]] for day in dates}
+    except KeyError as exc:
+        raise ValueError(f"GitHub did not return a complete current calendar ({exc.args[0]})") from None
+    snapshot = {"source":CALENDAR_URL,"through_utc":through.isoformat(),"days":days,"counts":counts}
+    validate(snapshot)
     return snapshot
+
+
+def refresh(through):
+    req = Request(CALENDAR_URL, headers={"User-Agent":"SIGNAL-Squares/3", "Accept-Language":"en-US"})
+    with urlopen(req, timeout=25) as res:
+        raw = res.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("Unexpectedly large GitHub calendar response")
+    return parse_calendar(raw.decode("utf-8"),through)
 
 def text(x,y,value,size,color,more=""):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" {more}>{escape(value)}</text>'
@@ -136,17 +188,18 @@ def run(values):
         longest=max(current,longest)
     return longest,current
 
-def board(c, keys, vals):
+def board(c, keys, vals, counts):
     first=keys[0]-timedelta(days=(keys[0].weekday()+1)%7)
     total=len(keys)
     active=sum(v>0 for v in vals)
+    contributions=sum(counts)
     longest,current=run(vals)
     quarters=[(i*total//4,(i+1)*total//4) for i in range(4)]
     q=[sum(v>0 for v in vals[start:end]) for start,end in quarters]
     body=text(25,33,"■  PUBLIC ACTIVITY",18,c["fg"],'font-weight="700"')
     body+=text(875,33,f"SNAPSHOT / {keys[-1]:%Y-%m-%d}",14,c["muted"],'text-anchor="end"')
     body+=f'<path d="M25 49H875" stroke="{c["line"]}"/>'
-    for i,(n,label) in enumerate([(active,"ACTIVE DAYS"),(longest,"LONGEST STREAK"),(current,"STREAK AT SNAPSHOT"),(total,"DAYS OBSERVED")]):
+    for i,(n,label) in enumerate([(active,"ACTIVE DAYS"),(longest,"LONGEST STREAK"),(current,"STREAK AT SNAPSHOT"),(f"{contributions:,}","VISIBLE CONTRIBUTIONS")]):
         x=24+i*215
         body+=rect(x,63,205,78,c["plate"],4)
         body+=text(x+12,103,str(n),28,c["red"],'font-weight="700"')+text(x+12,124,label,13,c["muted"])
@@ -187,8 +240,8 @@ def board(c, keys, vals):
     for y,l in [(373,"SU"),(415,"WE"),(457,"SA")]:
         body+=text(29,y,l,10,c["muted"])
     body+=twinkle(cells,"calendar","15")
-    body+=text(26,482,f"PUBLIC GITHUB CALENDAR / {keys[0]:%d %b %Y} – {keys[-1]:%d %b %Y}",12,c["muted"])
-    summary=f"{active} active days. Longest streak {longest} days. Streak at snapshot {current} days. {total} days observed."
+    body+=text(26,482,f"PUBLIC GITHUB CALENDAR / {keys[0]:%d %b %Y} – {keys[-1]:%d %b %Y} UTC",12,c["muted"])
+    summary=f"{active} active days. Longest streak {longest} days. Streak at snapshot {current} day{'' if current == 1 else 's'}. {contributions:,} visible contributions over {total} days."
     return svg(900,503,"Public GitHub activity",summary,c,body), summary
 
 def footer(c):
@@ -206,24 +259,37 @@ def footer(c):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--refresh",action="store_true",help="Fetch the current public calendar before rendering")
+    ap.add_argument("--activity-only",action="store_true",help="Do not regenerate hero or footer artwork")
+    ap.add_argument("--source-html",type=Path,help="Validate a saved public GitHub calendar response")
+    ap.add_argument("--through",type=date.fromisoformat,help="UTC end date (defaults to today)")
     args=ap.parse_args()
+    if args.refresh and args.source_html:
+        ap.error("Use either --refresh or --source-html")
+    through = args.through or datetime.now(timezone.utc).date()
     path=DATA/"calendar.json"
-    snapshot=refresh(path) if args.refresh else json.loads(path.read_text())
-    days=snapshot["days"]
-    keys=validate(days)
-    vals=[days[d.isoformat()] for d in keys]
-    portrait_jpeg = b64encode((DATA/"portrait-detail.jpg").read_bytes()).decode("ascii")
+    if args.source_html:
+        snapshot=parse_calendar(args.source_html.read_text(encoding="utf-8"),through)
+    elif args.refresh:
+        snapshot=refresh(through)
+    else:
+        snapshot=json.loads(path.read_text(encoding="utf-8"))
+    keys=validate(snapshot)
+    vals=[snapshot["days"][d.isoformat()] for d in keys]
+    counts=[snapshot["counts"][d.isoformat()] for d in keys]
+    if not args.activity_only:
+        portrait_jpeg = b64encode((DATA/"portrait-detail.jpg").read_bytes()).decode("ascii")
     outputs={}
     for theme,c in THEMES.items():
-        chart,summary=board(c,keys,vals)
-        outputs[f"hero-{theme}.svg"]=hero(c,portrait_jpeg)
+        chart,summary=board(c,keys,vals,counts)
         outputs[f"activity-{theme}.svg"]=chart
-        outputs[f"footer-{theme}.svg"]=footer(c)
+        if not args.activity_only:
+            outputs[f"hero-{theme}.svg"]=hero(c,portrait_jpeg)
+            outputs[f"footer-{theme}.svg"]=footer(c)
     # Validate input and generate everything before replacing existing assets.
     for name,content in outputs.items():
         (DATA/name).write_text(content,encoding="utf-8")
-    if args.refresh:
-        path.write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n")
+    if args.refresh or args.source_html:
+        path.write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(keys[0],keys[-1],summary)
 
 if __name__=="__main__":

@@ -10,9 +10,9 @@ Use Python 3, without additional packages:
 
 ```sh
 python scripts/signal-squares.py           # rebuild from the stored snapshot
-python scripts/signal-squares.py --refresh # refresh from the public GitHub calendar
+python scripts/signal-squares.py --refresh --activity-only # refresh from the public GitHub calendar
 ```
 
-Check the date shown on the images before committing the updated `assets/squares/` files. Then run `python scripts/build-preview.py` to refresh the self-contained preview. If GitHub returns an incomplete or unexpected calendar, refresh stops before replacing the snapshot. The snapshot measures activity days, not private work, total commits or follower counts. The red portrait tiles are derived from Muhammad's public portfolio avatar. The original SIGNAL/contribution-snake files are retained in the repository.
+Check the date shown on the images before committing the updated `assets/squares/` files. Then run `python scripts/build-preview.py` to refresh the self-contained preview. If GitHub returns an incomplete or unexpected calendar, refresh stops before replacing the snapshot. The refresh uses the account’s publicly visible GitHub calendar. It requires 365 consecutive UTC days with matching tooltips and levels. The latest day can be partial; visible contributions are not a count of commits or private repository details. The red portrait tiles are derived from Muhammad's public portfolio avatar. The original SIGNAL/contribution-snake files are retained in the repository.
 
-This repository is a separate profile showcase, not the special same-name README that GitHub renders on the account overview.
+On the same-name public repository, GitHub renders this README on the account overview. The daily workflow only commits refreshed calendar data, the two activity graphics, and their offline preview.
