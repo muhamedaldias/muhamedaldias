@@ -4,8 +4,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "squares"
 THEMES = {
-    "dark": ("#181410", "#211a15", "#533d30", "#fff6e7", "#cebaa7", "#f3b681"),
-    "light": ("#f7ebdd", "#fbf2e7", "#cfb49f", "#342017", "#674d3e", "#884522"),
+    "dark": ("#171321", "#221a31", "#4b3d62", "#f7f1ff", "#c5b8db", "#cbb3ff"),
+    "light": ("#f4eefc", "#fcf8ff", "#cdbddf", "#2b1d3e", "#614c76", "#5b3a92"),
 }
 LOG = [
     ("HEAD → SIGNAL", "Contribution squares become the profile itself"),
@@ -40,11 +40,6 @@ def write(name, theme, w, h, title, graphic):
 def render(theme, color):
     bg, plate, line, ink, muted, accent = color
     frame = lambda w, h: rect(.5, .5, w - 1, h - 1, bg, 12, line)
-    name = "Muhammad Faisal Al-Da’is"
-    write("name", theme, 520, 60, name, [
-        frame(520, 60), rect(20, 26, 9, 9, accent, 1),
-        label(43, 39, name, accent, 26, 700),
-    ])
     for compact in (False, True):
         w, h = (392, 386) if compact else (900, 275)
         graphics = [
