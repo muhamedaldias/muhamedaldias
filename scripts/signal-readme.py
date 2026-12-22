@@ -4,8 +4,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "squares"
 THEMES = {
-    "dark": ("#081421", "#0d1d2c", "#28465a", "#edf9ff", "#adc8da", "#9ee7ff"),
-    "light": ("#edf7fc", "#f7fcff", "#bad6e6", "#12324a", "#42627b", "#17698f"),
+    "dark": ("#181410", "#211a15", "#533d30", "#fff6e7", "#cebaa7", "#f3b681"),
+    "light": ("#f7ebdd", "#fbf2e7", "#cfb49f", "#342017", "#674d3e", "#884522"),
 }
 LOG = [
     ("HEAD → SIGNAL", "Contribution squares become the profile itself"),

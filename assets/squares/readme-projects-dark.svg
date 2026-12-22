@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="330" height="41" viewBox="0 0 330 41" role="img">
 <title>projects · selected work</title>
-<rect x="2" y="16" width="9" height="9" rx="1" fill="#9ee7ff" stroke="none"/>
-<text x="22" y="27" fill="#9ee7ff" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700">projects</text>
-<text x="125" y="26" fill="#adc8da" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="500">selected work</text>
+<rect x="2" y="16" width="9" height="9" rx="1" fill="#f3b681" stroke="none"/>
+<text x="22" y="27" fill="#f3b681" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700">projects</text>
+<text x="125" y="26" fill="#cebaa7" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="500">selected work</text>
 </svg>
