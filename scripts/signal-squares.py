@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build GitHub-safe SVGs; offline by default, using a dated public snapshot."""
 import argparse
+from base64 import b64encode
 from collections import defaultdict
 from datetime import date, timedelta
 from hashlib import sha256
@@ -84,20 +85,38 @@ def svg(w,h,title,desc,c,body):
 {body}</g></svg>
 '''
 
-def hero(c, portrait):
+def hero(c, portrait_jpeg):
     body=rect(18,18,864,268,c["plate"],9)
     body+=rect(34,37,8,8,c["red"])+text(54,46,"SIGNAL / FIELD NOTES",15,c["fg"],'letter-spacing="2"')
     body+=text(866,46,"IDENT / 002",13,c["muted"],'text-anchor="end" letter-spacing="2"')
     body+=f'<path d="M35 62H864 M302 77V259" stroke="{c["line"]}"/>'
-    body+=rect(48,77,233,180,c["bg"],5)
-    for x,y,xx,yy in [(49,78,1,1),(280,78,-1,1),(49,256,1,-1),(280,256,-1,-1)]:
-        body+=f'<path d="M{x+xx*12} {y}H{x}v{yy*12}" fill="none" stroke="{c["red"]}" opacity=".7"/>'
-    pixels=[]
-    for y,row in enumerate(portrait):
-        for x,k in enumerate(row):
-            if k:
-                pixels.append((79+x*4,79+y*4,3.65,c["portrait"][k-1],x/84+y/110))
-    body+=twinkle(pixels,"face")
+    # The board itself is the background. The original avatar stays smooth when revealed.
+    face_colors = (
+        ("#201215", "#5e252d", "#aa3e46", "#ef6e64", "#ffc3a7")
+        if c is THEMES["dark"] else
+        ("#381820", "#78333a", "#b4514d", "#de806d", "#f3bc9d")
+    )
+    face_tiles = [(x,y,8.12,"white",(x-73)/370+(y-75)/480)
+                  for x in range(73,257,8) for y in range(75,259,8)]
+    curve = ''.join(
+        f'<feFunc{channel} type="table" tableValues="'
+        + " ".join(f"{int(color[1+i*2:3+i*2],16)/255:.5f}" for color in face_colors) + '"/>'
+        for i,channel in enumerate("RGB")
+    )
+    body+=('<defs>'
+           '<radialGradient id="face-falloff"><stop offset=".82" stop-color="white"/>'
+           '<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>'
+           '<mask id="face-edge" maskUnits="userSpaceOnUse" x="73" y="75" width="184" height="184">'
+           '<rect x="73" y="75" width="184" height="184" fill="url(#face-falloff)"/></mask>'
+           '<mask id="face-tiles" maskUnits="userSpaceOnUse" x="73" y="75" width="184" height="184">'
+           + twinkle(face_tiles,"face") + '</mask>'
+           '<filter id="face-tone" color-interpolation-filters="sRGB">'
+           '<feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/>'
+           '<feComponentTransfer>'+curve+'</feComponentTransfer></filter>'
+           '</defs><g mask="url(#face-edge)"><g mask="url(#face-tiles)">'
+           '<image xmlns:xlink="http://www.w3.org/1999/xlink" '
+           'x="73" y="75" width="184" height="184" filter="url(#face-tone)" '
+           'xlink:href="data:image/jpeg;base64,'+portrait_jpeg+'"/></g></g>')
     # A tiled mask reveals the smooth italic outline with the original timing.
     name_tiles = [(x,y,10.12,"white",(x-320)/780+(y-80)/210)
                   for x in range(320,858,10) for y in range(80,191,10)]
@@ -108,7 +127,7 @@ def hero(c, portrait):
            +twinkle(name_tiles,"name")+'</mask></defs>'
            f'<g mask="url(#name-tiles)"><path fill="url(#name-ink)" transform="{WORDMARK_TRANSFORM}" d="{WORDMARK}"/></g>')
     body+=rect(332,133,504,2,c["red"],0,'class="shimmer"')+rect(91,161,160,2,c["red"],0,'class="shimmer"')
-    return svg(900,304,"Muhammad Faisal Al-Da’is", "A pixel portrait and an italic Muhammad wordmark appear through crimson contribution tiles. Offline computer vision and Arabic–English software.",c,body)
+    return svg(900,304,"Muhammad Faisal Al-Da’is", "A softly cropped crimson portrait and an italic Muhammad wordmark appear through contribution tiles. Offline computer vision and Arabic–English software.",c,body)
 
 def run(values):
     longest=current=0
@@ -193,13 +212,11 @@ def main():
     days=snapshot["days"]
     keys=validate(days)
     vals=[days[d.isoformat()] for d in keys]
-    portrait=[[int(k) for k in line] for line in (DATA/"portrait.txt").read_text().splitlines()]
-    if len(portrait)!=44 or any(len(row)!=44 or max(row)>7 for row in portrait):
-        raise ValueError("Invalid portrait tile matrix")
+    portrait_jpeg = b64encode((DATA/"portrait-detail.jpg").read_bytes()).decode("ascii")
     outputs={}
     for theme,c in THEMES.items():
         chart,summary=board(c,keys,vals)
-        outputs[f"hero-{theme}.svg"]=hero(c,portrait)
+        outputs[f"hero-{theme}.svg"]=hero(c,portrait_jpeg)
         outputs[f"activity-{theme}.svg"]=chart
         outputs[f"footer-{theme}.svg"]=footer(c)
     # Validate input and generate everything before replacing existing assets.
