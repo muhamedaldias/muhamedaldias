@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="275" viewBox="0 0 900 275" role="img">
+<title>about · git log --graph</title>
+<rect x="0.5" y="0.5" width="899" height="274" rx="12" fill="#edf7fc" stroke="#bad6e6"/>
+<rect x="19" y="20" width="9" height="9" rx="1" fill="#17698f" stroke="none"/>
+<text x="40" y="33" fill="#17698f" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700">about</text>
+<text x="124" y="32" fill="#42627b" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="500">git log --graph</text>
+<rect x="14" y="54" width="872" height="207" rx="8" fill="#f7fcff" stroke="#bad6e6"/>
+<rect x="29" y="81" width="1" height="160" rx="0" fill="#bad6e6" stroke="none"/>
+<rect x="26" y="80" width="7" height="7" rx="1" fill="#17698f" stroke="none"/>
+<text x="45" y="87" fill="#17698f" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700">HEAD → SIGNAL</text>
+<text x="218" y="87" fill="#12324a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="500">Contribution squares become the profile itself</text>
+<rect x="26" y="120" width="7" height="7" rx="1" fill="#17698f" stroke="none"/>
+<text x="45" y="127" fill="#17698f" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700">VISION</text>
+<text x="218" y="127" fill="#12324a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="500">Ugritic sign recognition, on device</text>
+<rect x="26" y="160" width="7" height="7" rx="1" fill="#17698f" stroke="none"/>
+<text x="45" y="167" fill="#17698f" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700">INTERFACES</text>
+<text x="218" y="167" fill="#12324a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="500">Lumen: layers, masks, and browser-based image editing</text>
+<rect x="26" y="200" width="7" height="7" rx="1" fill="#17698f" stroke="none"/>
+<text x="45" y="207" fill="#17698f" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700">WORKFLOWS</text>
+<text x="218" y="207" fill="#12324a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="500">Checks and tooling for Arabic ↔ English translation</text>
+<rect x="26" y="240" width="7" height="7" rx="1" fill="#17698f" stroke="none"/>
+<text x="45" y="247" fill="#17698f" font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700">RESEARCH</text>
+<text x="218" y="247" fill="#12324a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="500">CulturalDNA: inspectable taste recommendations</text>
+</svg>

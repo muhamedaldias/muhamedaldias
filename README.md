@@ -3,27 +3,34 @@
   <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/hero-light.svg?v=signal-ice" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
 </picture>
 
-# Muhammad Faisal Al-Da’is
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-name-dark.svg?v=ice-readme">
+  <img width="520" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-name-light.svg?v=ice-readme" alt="Muhammad Faisal Al-Da’is">
+</picture>
+</h1>
 
-### ■ about  ·  `git log --graph`
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-compact-dark.svg?v=ice-readme">
+  <source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-compact-light.svg?v=ice-readme">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-dark.svg?v=ice-readme">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-light.svg?v=ice-readme" alt="About, git log --graph: HEAD → SIGNAL: Contribution squares become the profile itself; VISION: Ugritic sign recognition, on device; INTERFACES: Lumen: layers, masks, and browser-based image editing; WORKFLOWS: Checks and tooling for Arabic ↔ English translation; RESEARCH: CulturalDNA: inspectable taste recommendations.">
+</picture>
 
-```text
-■  HEAD → SIGNAL     Contribution squares become the profile itself
-│
-■  VISION            Ugritic sign recognition, on device
-│
-■  INTERFACES        Lumen: layers, masks, and browser-based image editing
-│
-■  WORKFLOWS         Checks and tooling for Arabic ↔ English translation
-│
-■  RESEARCH          CulturalDNA: inspectable taste recommendations
-```
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-compact-dark.svg?v=ice-readme">
+  <source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-compact-light.svg?v=ice-readme">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-dark.svg?v=ice-readme">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-light.svg?v=ice-readme" alt="Stack: JavaScript, TypeScript, React, Vite, Python, Dart, Jupyter, Git.">
+</picture>
 
-### ■ stack  ·  `ls ~/stack`
-
-`JavaScript`  `TypeScript`  `React`  `Vite`  `Python`  `Dart`  `Jupyter`  `Git`
-
-### ■ activity  ·  public contribution calendar
+<a id="-activity----public-contribution-calendar"></a>
+<h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-activity-dark.svg?v=ice-readme">
+  <img width="440" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-activity-light.svg?v=ice-readme" alt="activity · public contribution calendar">
+</picture>
+</h3>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-dark.svg?v=signal-ice">
@@ -32,7 +39,12 @@
 
 [View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
 
-### ■ projects  ·  selected work
+<h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-projects-dark.svg?v=ice-readme">
+  <img width="330" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-projects-light.svg?v=ice-readme" alt="projects · selected work">
+</picture>
+</h3>
 
 | Project | What I built or contributed |
 | :--- | :--- |
