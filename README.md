@@ -1,33 +1,33 @@
 <picture>
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/hero-light.svg?v=signal-lilac" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/hero-light.svg?v=signal-paper-copper" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
 </picture>
 
 <picture>
-  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-compact-light.svg?v=signal-lilac">
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-light.svg?v=signal-lilac" alt="About, git log --graph: HEAD → SIGNAL: Contribution squares become the profile itself; VISION: Ugritic sign recognition, on device; INTERFACES: Lumen: layers, masks, and browser-based image editing; WORKFLOWS: Checks and tooling for Arabic ↔ English translation; RESEARCH: CulturalDNA: inspectable taste recommendations.">
+  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-compact-light.svg?v=signal-paper-copper">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-about-light.svg?v=signal-paper-copper" alt="About, git log --graph: HEAD → SIGNAL: Contribution squares become the profile itself; VISION: Ugritic sign recognition, on device; INTERFACES: Lumen: layers, masks, and browser-based image editing; WORKFLOWS: Checks and tooling for Arabic ↔ English translation; RESEARCH: CulturalDNA: inspectable taste recommendations.">
 </picture>
 
 <picture>
-  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-compact-light.svg?v=signal-lilac">
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-light.svg?v=signal-lilac" alt="Stack: JavaScript, TypeScript, React, Vite, Python, Dart, Jupyter, Git.">
+  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-compact-light.svg?v=signal-paper-copper">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-stack-light.svg?v=signal-paper-copper" alt="Stack: JavaScript, TypeScript, React, Vite, Python, Dart, Jupyter, Git.">
 </picture>
 
 <a id="-activity----public-contribution-calendar"></a>
 <h3>
 <picture>
-  <img width="440" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-activity-light.svg?v=signal-lilac" alt="activity · public contribution calendar">
+  <img width="440" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-activity-light.svg?v=signal-paper-copper" alt="activity · public contribution calendar">
 </picture>
 </h3>
 
 <picture>
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-light.svg?v=signal-lilac" alt="Public activity: monthly active days, streaks and the contribution calendar.">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-light.svg?v=signal-paper-copper" alt="Public activity: monthly active days, streaks and the contribution calendar.">
 </picture>
 
 [View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
 
 <h3>
 <picture>
-  <img width="330" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-projects-light.svg?v=signal-lilac" alt="projects · selected work">
+  <img width="330" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/readme-projects-light.svg?v=signal-paper-copper" alt="projects · selected work">
 </picture>
 </h3>
 
@@ -41,7 +41,7 @@
 [Portfolio ↗](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn ↗](https://www.linkedin.com/in/muhammed-aldias) · [GitHub ↗](https://github.com/muhamedaldias) · [Instagram ↗](https://www.instagram.com/muhamedaldias/)
 
 <picture>
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/footer-light.svg?v=signal-lilac" alt="Decorative terminal: git push origin main. Everything up-to-date.">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/footer-light.svg?v=signal-paper-copper" alt="Decorative terminal: git push origin main. Everything up-to-date.">
 </picture>
 
 [Download the cinematic preview](./signal-preview.html) · [How it works](./START-HERE.md)
