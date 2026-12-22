@@ -30,8 +30,8 @@ I build **offline computer-vision tools** and **Arabic–English software workfl
 ### ■ activity  ·  public contribution calendar
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/activity-dark.svg">
-  <img width="900" src="./assets/squares/activity-light.svg" alt="Public activity: monthly active days, streaks and the contribution calendar.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-dark.svg?v=monthly-wide-42a2ccc">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-light.svg?v=monthly-wide-42a2ccc" alt="Public activity: monthly active days, streaks and the contribution calendar.">
 </picture>
 
 [View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
