@@ -219,46 +219,37 @@ def board(c, keys, vals, counts):
         x=24+i*215
         body+=rect(x,63,205,78,c["plate"],4)
         body+=text(x+12,103,str(n),28,c["red"],'font-weight="700"')+text(x+12,124,label,13,c["muted"])
-    body+=text(26,173,"ACTIVE DAYS / LAST 5 MONTHS",14,c["fg"])
+    body+=('<style>'
+           '.month-fill{animation-name:monthly-rise;transform-box:fill-box;transform-origin:center bottom}'
+           '.month-glow{opacity:0;animation:monthly-glow 14s var(--month-delay,0s) both infinite}'
+           '@keyframes monthly-rise{0%,3%{opacity:0;transform:scaleY(0)}'
+           '12%,83%{opacity:1;transform:scaleY(1)} 93%,100%{opacity:0;transform:scaleY(.25)}}'
+           '@keyframes monthly-glow{0%,7%,24%,100%{opacity:0} 12%{opacity:.32} 18%{opacity:.12}}'
+           '@media(prefers-reduced-motion:reduce){.month-fill{animation:none;opacity:1;transform:none}'
+           '.month-glow{animation:none;opacity:0}}</style>')
+    body+=text(25,168,"ACTIVE DAYS / LAST 5 MONTHS",14,c["fg"],'letter-spacing=".4"')
+    body+=text(875,168,"ONE COLUMN PER MONTH / UTC",11,c["muted"],'text-anchor="end"')
     for i,(month,n) in enumerate(monthly):
-        x=30+i*88
+        x=25+i*174
+        body+=f'<g class="monthly-column" data-month="{month}" data-active-days="{n}"><title>{month}: {n} active days</title>'
+        body+=text(x+77,199,str(n),25,c["red"],'text-anchor="middle" font-weight="700"')
+        ledge=None
         for j in range(10):
-            y=262-j*7
-            body+=rect(x,y,57,5,c["cells"][0])
-            # Use one 31-day scale for all months; fill the last tile proportionally.
-            height=5*min(1,max(0,n*10/31-j))
+            y=308-j*10
+            body+=rect(x,y,154,6,c["cells"][0],2)
+            height=6*min(1,max(0,n*10/31-j))
             if height:
-                body+=rect(x,round(y+5-height,3),57,round(height,3),c["cells"][2+j//4],
-                           extra=f'class="build" style="--lag:{.24+j*.09:.2f}s;--cycle:14s"')
-        body+=text(x+28.5,193,str(n),16,c["red"],'text-anchor="middle"')
-        body+=text(x+28.5,286,month,13,c["muted"],'text-anchor="middle"')
-    # One date per cell, not a histogram of activity levels.
-    recent=list(zip(keys,vals,counts))[-14:]
-    body+=('<style>.recent-shine{opacity:0;animation:recent-sweep 14s var(--trail-delay,0s) both infinite}'
-           '@keyframes recent-sweep{0%,7%,28%,100%{opacity:0} 13%{opacity:.31} 19%{opacity:.08}}'
-           '@media(prefers-reduced-motion:reduce){.recent-shine{animation:none;opacity:0}}</style>')
-    body+=text(495,173,"RECENT ACTIVITY / 14 DAYS",14,c["fg"])
-    body+=text(875,173,f"{recent[0][0]:%d %b}–{recent[-1][0]:%d %b}",11,c["muted"],'text-anchor="end"')
-    for i,(day,level,count) in enumerate(recent):
-        row,col=divmod(i,7)
-        x,y=496+54*col,189+49*row
-        body+=f'<g class="recent-day" data-date="{day.isoformat()}" data-count="{count}">'
-        body+=f'<title>{day:%d %b %Y}: {count:,} visible contributions</title>'
-        body+=rect(x,y,39,39,c["cells"][0],4,f'stroke="{c["line"]}"')
-        if level:
-            delay=.20+col*.14+row*.19
-            body+=rect(x,y,39,39,c["cells"][level],4,
-                       f'class="build" style="--lag:{delay:.2f}s;--cycle:14s"')
-            shine_delay=.38+col*.18+row*.21
-            body+=rect(x+1,y+1,37,37,"none",4,
-                       f'class="recent-shine" style="--trail-delay:{shine_delay:.2f}s" stroke="{c["red"]}" stroke-width="2"')
-        if i==len(recent)-1:
-            body+=rect(x-2,y-2,43,43,"none",6,f'stroke="{c["red"]}" stroke-width="1"')
-        halo=f'text-anchor="middle" paint-order="stroke" stroke="{c["bg"]}" stroke-width="1.8" stroke-linejoin="round"'
-        body+=text(x+19.5,y+16,f"{day.day:02d}",14,c["fg"],halo+' font-weight="700"')
-        body+=text(x+19.5,y+32,f"{count:,}",11,c["fg"],halo)
+                top=round(y+6-height,3)
+                delay=.20+i*.16+j*.07
+                body+=rect(x,top,154,round(height,3),c["cells"][2+j//4],min(2,round(height/2,3)),
+                           extra=f'class="build month-fill" style="--lag:{delay:.2f}s;--cycle:14s"')
+                ledge=top
+        if ledge is not None:
+            body+=rect(x+3,ledge+.6,148,1.2,c["red"],.6,
+                       extra=f'class="month-glow" style="--month-delay:{.34+i*.16:.2f}s"')
+        body+=text(x+77,336,month,14,c["fg"],'text-anchor="middle"')
         body+='</g>'
-    body+=text(495,298,"DATE / VISIBLE CONTRIBUTIONS",10,c["muted"],'letter-spacing=".55"')
+    body+='<g transform="translate(0 43)">'
     body+=f'<path d="M25 307H875" stroke="{c["line"]}"/>'
     body+=text(25,333,"■  CONTRIBUTION TRAIL",16,c["fg"],'font-weight="700"')
     cells=[]
@@ -276,9 +267,10 @@ def board(c, keys, vals, counts):
         body+=text(29,y,l,10,c["muted"])
     body+=twinkle(cells,"calendar","15")
     body+=text(26,482,f"PUBLIC GITHUB CALENDAR / {keys[0]:%d %b %Y} – {keys[-1]:%d %b %Y} UTC",12,c["muted"])
+    body+="</g>"
     summary=f"{active} active days. Longest streak {longest} days. Streak at snapshot {current} day{'' if current == 1 else 's'}. {contributions:,} visible contributions over {total} days."
     summary += " Recent monthly active days: " + ", ".join(f"{m} {n}" for m,n in monthly) + "."
-    return svg(900,503,"Public GitHub activity",summary,c,body), summary
+    return svg(900,546,"Public GitHub activity",summary,c,body), summary
 
 def footer(c):
     body=text(25,30,"$ git push origin main",17,c["fg"],'font-weight="700"')

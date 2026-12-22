@@ -31,10 +31,10 @@ I build **offline computer-vision tools** and **Arabic–English software workfl
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/activity-dark.svg">
-  <img width="900" src="./assets/squares/activity-light.svg" alt="Public activity: active days, streaks, recent daily counts and the contribution calendar.">
+  <img width="900" src="./assets/squares/activity-light.svg" alt="Public activity: monthly active days, streaks and the contribution calendar.">
 </picture>
 
-[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The large tiles show exact counts for the latest 14 UTC dates; the yearly calendar uses GitHub’s activity levels.
+[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
 
 ### ■ projects  ·  selected work
 
