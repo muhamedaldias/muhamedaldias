@@ -34,7 +34,7 @@ I build **offline computer-vision tools** and **Arabic–English software workfl
   <img width="900" src="./assets/squares/activity-light.svg" alt="Public activity: active days, streaks, day-intensity distribution and contribution calendar.">
 </picture>
 
-[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Bars count **active days**; the total counts **visible contributions**, not commits alone. The mosaic shows GitHub’s contribution levels, not language usage.
+[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The mosaic shows GitHub’s contribution levels, not language usage.
 
 ### ■ projects  ·  selected work
 

@@ -188,14 +188,30 @@ def run(values):
         longest=max(current,longest)
     return longest,current
 
+MONTH_LABELS = ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
+
+
+def monthly_active_days(keys, vals):
+    """The snapshot month plus four preceding calendar months, oldest first."""
+    month = keys[-1].replace(day=1)
+    buckets = {}
+    for _ in range(5):
+        buckets[(month.year, month.month)] = 0
+        month = (month-timedelta(days=1)).replace(day=1)
+    for day, level in zip(keys, vals):
+        k = (day.year, day.month)
+        if k in buckets and level > 0:
+            buckets[k] += 1
+    return [(MONTH_LABELS[m-1],n) for (y,m),n in sorted(buckets.items())]
+
+
 def board(c, keys, vals, counts):
     first=keys[0]-timedelta(days=(keys[0].weekday()+1)%7)
     total=len(keys)
     active=sum(v>0 for v in vals)
     contributions=sum(counts)
     longest,current=run(vals)
-    quarters=[(i*total//4,(i+1)*total//4) for i in range(4)]
-    q=[sum(v>0 for v in vals[start:end]) for start,end in quarters]
+    monthly=monthly_active_days(keys,vals)
     body=text(25,33,"■  PUBLIC ACTIVITY",18,c["fg"],'font-weight="700"')
     body+=text(875,33,f"SNAPSHOT / {keys[-1]:%Y-%m-%d}",14,c["muted"],'text-anchor="end"')
     body+=f'<path d="M25 49H875" stroke="{c["line"]}"/>'
@@ -203,17 +219,20 @@ def board(c, keys, vals, counts):
         x=24+i*215
         body+=rect(x,63,205,78,c["plate"],4)
         body+=text(x+12,103,str(n),28,c["red"],'font-weight="700"')+text(x+12,124,label,13,c["muted"])
-    body+=text(26,173,"ACTIVE DAYS / FOUR PERIODS",14,c["fg"])
+    body+=text(26,173,"ACTIVE DAYS / LAST 5 MONTHS",14,c["fg"])
     body+=text(495,173,"CONTRIBUTION INTENSITY",14,c["fg"])
-    for i,n in enumerate(q):
-        x=30+i*98
+    for i,(month,n) in enumerate(monthly):
+        x=30+i*88
         for j in range(10):
-            body+=rect(x,260-j*8,66,5,c["cells"][0])
-        body+=twinkle([(x,260-j*8,5,c["cells"][2+j%3],j/13+i/18) for j in range((n+9)//10)],f"bar{i}","14")
-        for j in range((n+9)//10):
-            body+=f'<path class="build" style="--lag:{.24+j*.09:.2f}s;--cycle:14s" fill="{c["cells"][2+j//4]}" d="M{x+5} {260-j*8}h61v5h-61z"/>'
-        body+=text(x,186,str(n),16,c["red"])
-        body+=text(x,286,f"{keys[quarters[i][0]]:%d %b}",13,c["muted"])
+            y=262-j*7
+            body+=rect(x,y,57,5,c["cells"][0])
+            # Use one 31-day scale for all months; fill the last tile proportionally.
+            height=5*min(1,max(0,n*10/31-j))
+            if height:
+                body+=rect(x,round(y+5-height,3),57,round(height,3),c["cells"][2+j//4],
+                           extra=f'class="build" style="--lag:{.24+j*.09:.2f}s;--cycle:14s"')
+        body+=text(x+28.5,193,str(n),16,c["red"],'text-anchor="middle"')
+        body+=text(x+28.5,286,month,13,c["muted"],'text-anchor="middle"')
     bins=[vals.count(i) for i in range(5)]
     cells=[]
     remainders=sorted(range(5), key=lambda i: (bins[i]*100)%total, reverse=True)
@@ -242,6 +261,7 @@ def board(c, keys, vals, counts):
     body+=twinkle(cells,"calendar","15")
     body+=text(26,482,f"PUBLIC GITHUB CALENDAR / {keys[0]:%d %b %Y} – {keys[-1]:%d %b %Y} UTC",12,c["muted"])
     summary=f"{active} active days. Longest streak {longest} days. Streak at snapshot {current} day{'' if current == 1 else 's'}. {contributions:,} visible contributions over {total} days."
+    summary += " Recent monthly active days: " + ", ".join(f"{m} {n}" for m,n in monthly) + "."
     return svg(900,503,"Public GitHub activity",summary,c,body), summary
 
 def footer(c):
