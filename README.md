@@ -54,9 +54,3 @@ I build **offline computer-vision tools** and **Arabic–English software workfl
 
 [Download the cinematic preview](./signal-preview.html) · [How it works](./START-HERE.md)
 
-<details>
-<summary>بالعربية</summary>
-
-أنا محمد فيصل الدعيس. أبني أدوات للرؤية الحاسوبية تعمل على الجهاز، وأدوات لتحسين جودة الترجمة بين العربية والإنجليزية. إعادة بناء الاسم والصورة والمخططات مستوحاة من مربعات مساهمات GitHub؛ حركة الكاميرا موجودة في المعاينة المستقلة فقط.
-
-</details>
