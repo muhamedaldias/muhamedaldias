@@ -1,37 +1,62 @@
-![Field Notes, a research-archive banner with cuneiform-inspired markings](./assets/signal-header.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/hero-dark.svg">
+  <img width="900" src="./assets/squares/hero-light.svg" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
+</picture>
 
 # Muhammad Faisal Al-Da’is
 
-I build offline computer vision tools and Arabic–English software workflows. I’m interested in systems that show their evidence: the detected sign, the layer being edited, or the translation check that caught a mistake.
+I build **offline computer-vision tools** and **Arabic–English software workflows**. I like software that makes its work visible: the sign it detected, the layer it edited, or the translation check that caught a mistake.
 
-[Portfolio](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/muhammed-aldias) · [X](https://x.com/muhamedaldias)
+[Portfolio ↗](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn ↗](https://www.linkedin.com/in/muhammed-aldias) · [X ↗](https://x.com/muhamedaldias) · [Instagram ↗](https://www.instagram.com/muhamedaldias/)
 
-### 01 / Featured: Ugritic
+### ■ about  ·  `git log --graph`
 
-[**Ugritic → repository, notebook and model documentation**](https://github.com/muhamedaldias/ugritic)
+```text
+■  HEAD → SIGNAL     Contribution squares become the profile itself
+│
+■  VISION            Ugritic sign recognition, on device
+│
+■  INTERFACES        Lumen: layers, masks, and browser-based image editing
+│
+■  WORKFLOWS         Checks and tooling for Arabic ↔ English translation
+│
+■  RESEARCH          CulturalDNA: inspectable taste recommendations
+```
 
-An offline research prototype for reading Ugaritic cuneiform from tablet photos. A detector identifies signs, then the on-device pipeline reconstructs lines and words. My contribution includes the documented training and evaluation notebook. [Notebook commit](https://github.com/muhamedaldias/ugritic/commit/6069e2b5c5f605a3c57d3ca6f388dc0982102032). This is a research prototype, not a general-purpose translator.
+### ■ stack  ·  `ls ~/stack`
 
-### 02 / Selected work
+`JavaScript`  `TypeScript`  `React`  `Vite`  `Python`  `Dart`  `Jupyter`  `Git`
 
-| Work | What to look at |
-| --- | --- |
-| [**Lumen**](https://github.com/muhamedaldias/luen) | A raster editor in the browser: layers, masks, and on-device background removal. |
-| [**EN ↔ Arabic Translation Pack**](https://github.com/muhamedaldias/translator) | A toolkit for keeping terminology, placeholders, and quality checks consistent in both directions. |
-| [**CulturalDNA**](https://github.com/muhamedaldias/culturaldna-matchmaker) | A prototype that uses agents to investigate taste signals and makes the recommendation easier to inspect. |
-
-### 03 / Contribution trail
+### ■ activity  ·  public contribution calendar
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/snake-dark.svg">
-  <img width="880" src="./assets/snake-light.svg" alt="A purple snake travels over my public GitHub contribution calendar; green squares represent activity.">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/activity-dark.svg">
+  <img width="900" src="./assets/squares/activity-light.svg" alt="Public activity: active days, streaks, day-intensity distribution and contribution calendar.">
 </picture>
 
-The calendar uses public GitHub contributions. Heading and project links do not depend on images. The snake animates once and respects the reduced-motion preference. Inspired by [Platane/snk](https://github.com/Platane/snk).
+[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The image is a dated snapshot. Bars count **active days**, not commits; the mosaic shows the distribution of GitHub’s activity levels, not language usage.
+
+### ■ projects  ·  selected work
+
+| Project | What I built or contributed |
+| :--- | :--- |
+| [**01 · Ugritic ↗**](https://github.com/muhamedaldias/ugritic) | Offline research prototype for recognizing Ugaritic signs in tablet photos. My contribution includes the documented [training and evaluation notebook](https://github.com/muhamedaldias/ugritic/commit/6069e2b5c5f605a3c57d3ca6f388dc0982102032). |
+| [**02 · Lumen ↗**](https://github.com/muhamedaldias/luen) | Browser-based raster editor with layers, masks and on-device background removal. |
+| [**03 · EN ↔ Arabic Translation Pack ↗**](https://github.com/muhamedaldias/translator) | Tooling for terminology, placeholders and quality checks in both directions. |
+| [**04 · CulturalDNA ↗**](https://github.com/muhamedaldias/culturaldna-matchmaker) | Prototype that makes taste signals and recommendations easier to inspect. |
+
+[Portfolio ↗](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn ↗](https://www.linkedin.com/in/muhammed-aldias) · [GitHub ↗](https://github.com/muhamedaldias) · [Instagram ↗](https://www.instagram.com/muhamedaldias/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/footer-dark.svg">
+  <img width="900" src="./assets/squares/footer-light.svg" alt="Decorative terminal: git push origin main. Everything up-to-date.">
+</picture>
+
+[Download the cinematic preview](./signal-preview.html) · [How it works](./START-HERE.md)
 
 <details>
 <summary>بالعربية</summary>
 
-أنا محمد فيصل الدعيس. أبني أدوات للرؤية الحاسوبية تعمل على الجهاز، وأدوات تساعد على جعل البرمجيات والترجمة بين العربية والإنجليزية أدق وأسهل للتحقق. المشاريع أعلاه مرتبطة بمستودعاتها وأدلة العمل.
+أنا محمد فيصل الدعيس. أبني أدوات للرؤية الحاسوبية تعمل على الجهاز، وأدوات لتحسين جودة الترجمة بين العربية والإنجليزية. إعادة بناء الاسم والصورة والمخططات مستوحاة من مربعات مساهمات GitHub؛ حركة الكاميرا موجودة في المعاينة المستقلة فقط.
 
 </details>

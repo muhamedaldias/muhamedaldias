@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGNAL / Squares · Muhammad Faisal</title>
+<style>
+:root{color-scheme:dark;--bg:#0b090b;--panel:#100d0f;--plate:#171013;--line:#382228;--ink:#fff1eb;--muted:#ceb3ad;--accent:#ff8278;--fog:#471a25}
+:root[data-theme="light"]{color-scheme:light;--bg:#efe3d6;--panel:#f8efe4;--plate:#fff8ef;--line:#d9beb4;--ink:#30191b;--muted:#6e4847;--accent:#a62c3d;--fog:#d79d93}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--fog) -40%,var(--bg) 65%);color:var(--ink);font:15px/1.6 system-ui,sans-serif;padding:0 24px 70px}a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:.15em}button{background:var(--plate);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit}button:hover,button[aria-pressed="true"]{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.top,.workspace{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 20px}.mono,button,.label,.chips,.logs{font-family:ui-monospace,Consolas,monospace}.brand{letter-spacing:.13em;font-size:.81rem}.brand b{color:var(--accent)}.controls{display:flex;flex-wrap:wrap;gap:8px}.screen{min-width:0;transform-origin:50% min(20vh,180px);transition:transform .85s cubic-bezier(.2,.85,.24,1);border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}.workspace{display:grid;grid-template-columns:196px minmax(0,1fr);gap:24px;align-items:start;perspective:1800px}
+.rail{padding-top:20px}.rail p{color:var(--muted)}.rail .sigil{width:52px;height:52px;display:grid;place-items:center;background:var(--plate);border:1px solid var(--line);border-radius:8px;color:var(--accent);font:bold 24px ui-monospace,monospace}.rail strong{display:block;margin-top:16px;font-size:1.13rem}.rail nav{display:grid;gap:6px;font-size:.87rem}.rail nav a{color:var(--muted)}
+.screen-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:.75rem;color:var(--muted)}.lights{display:flex;gap:5px}.lights i{width:5px;height:5px;background:var(--accent);opacity:.7}.pane{padding:14px 18px 18px}.graphic{display:block;width:100%;height:auto;color:var(--muted)}.hero{aspect-ratio:900/304}.activity{aspect-ratio:900/503}.footer{aspect-ratio:900/94}.intro{margin:8px 0 0;color:var(--muted)}
+section{scroll-margin-top:20px;margin-top:25px}.label{font-size:.84rem;letter-spacing:.075em;font-weight:650;color:var(--ink);margin:0 0 12px}.label::before{content:'■';margin-right:10px;color:var(--accent)}.label code{color:var(--muted);font-size:.78em;font-weight:400;margin-left:5px}.logs{margin:0 0 0 5px;padding:0 0 0 18px;border-left:1px solid var(--accent);list-style:none;color:var(--muted);font-size:.85rem}.logs li{position:relative;padding:3px 0}.logs li::before{position:absolute;content:'';width:7px;height:7px;top:12px;left:-22px;background:var(--accent)}.logs b{color:var(--accent)}.chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.chips span{border:1px solid var(--line);background:var(--plate);padding:8px 3px;text-align:center;font-size:.71rem}.chips b{display:block;color:var(--accent);font-size:.96rem}
+.cards,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cards a{display:block;border:1px solid var(--line);background:var(--plate);border-radius:8px;padding:12px 13px;text-decoration:none}.cards a:hover{border-color:var(--accent)}.cards p{color:var(--muted);font-size:.85rem;margin:5px 0 0}.cards small{color:var(--muted)}.social{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}.comparison{display:none;margin-top:20px}.comparison.on{display:grid}.caption{color:var(--muted);font-size:.78rem}.pin{position:fixed;top:6px;left:0;width:100%;height:2px;pointer-events:none;background:var(--line);z-index:4;display:none}.pin b{display:block;height:100%;background:var(--accent);width:0}.cursor{position:fixed;z-index:4;top:0;left:0;pointer-events:none;width:16px;height:21px;transition:transform .9s ease,opacity .2s;opacity:0;filter:drop-shadow(0 1px 3px #000)}.film .pin{display:block}.film .cursor{opacity:.88}@keyframes rack{from{opacity:.25;transform:translateY(5px);clip-path:inset(0 90% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.reveal .logs li,.reveal .chips span,.reveal .cards a{animation:rack .68s cubic-bezier(.25,.75,.3,1) both;animation-delay:calc(var(--index,0)*110ms)}
+.film .screen{transform:rotateY(-6deg) rotateX(2deg) scale(.985)}.scan{pointer-events:none;position:fixed;inset:0;z-index:3;opacity:0;background:linear-gradient(transparent 42%,var(--accent) 49%,transparent 50%);transition:opacity .2s}.scan.on{opacity:.1}
+@media(max-width:940px){.workspace{grid-template-columns:150px minmax(0,1fr);gap:16px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){body{padding:0 12px 40px}.workspace{display:block}.rail{display:none}.pane{padding:10px 10px 14px}.screen-top{padding:10px}.film .screen{transform:none}.cards,.comparison{grid-template-columns:1fr}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.controls button{font-size:.77rem;padding:8px}.intro{font-size:.87rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.cursor,.scan{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand mono"><b>■■</b> SIGNAL / SQUARES <span aria-hidden="true">/ 002</span></div>
+<div class="controls"><button id="theme" type="button">Light theme</button><button id="replay" type="button">Rebuild tiles</button><button id="film" type="button" aria-pressed="false">Play cinematic</button></div></header>
+<div class="workspace">
+<aside class="rail"><div class="sigil" aria-hidden="true">▦</div><strong>Muhammad Faisal</strong><div class="mono">@muhamedaldias</div><p>Offline vision and Arabic–English software.</p><nav aria-label="Profile links"><a href="#about">About</a><a href="#activity">Activity</a><a href="#projects">Projects</a><a href="https://github.com/muhamedaldias">GitHub ↗</a></nav></aside>
+<main class="screen" aria-label="SIGNAL profile">
+<div class="screen-top mono"><span>muhamedaldias / README.md</span><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="pane">
+<div id="start"><img class="graphic hero" data-asset="hero" alt="Muhammad Faisal Al-Da’is in contribution squares."><p class="intro">I build offline computer-vision tools and Arabic–English software workflows.</p></div>
+<section id="about"><h2 class="label">about <code>git log --graph</code></h2><ul class="logs">
+<li><b>HEAD → SIGNAL</b> / Contribution squares become the profile</li><li><b>VISION</b> / Offline Ugaritic sign recognition</li><li><b>INTERFACES</b> / Lumen browser image editor</li><li><b>WORKFLOWS</b> / English ↔ Arabic translation checks</li><li><b>RESEARCH</b> / CulturalDNA taste signals</li></ul></section>
+<section id="stack"><h2 class="label">stack <code>ls ~/stack</code></h2><div class="chips"><span><b>JS</b>JavaScript</span><span><b>TS</b>TypeScript</span><span><b>⚛</b>React</span><span><b>⟡</b>Vite</span><span><b>Py</b>Python</span><span><b>D</b>Dart</span><span><b>⦿</b>Jupyter</span><span><b>◇</b>Git</span></div></section>
+<section id="activity"><h2 class="label">activity <code>public calendar</code></h2><img class="graphic activity" data-asset="activity" alt="Public GitHub activity: days, streaks, intensity and the contribution calendar."><a class="caption" href="https://github.com/muhamedaldias#contribution-graph">See the live public graph ↗</a></section>
+<section id="projects"><h2 class="label">projects <code>selected work</code></h2><div class="cards">
+<a href="https://github.com/muhamedaldias/ugritic"><small class="mono">01 / OFFLINE VISION</small><br><strong>Ugritic ↗</strong><p>Research prototype for recognizing Ugaritic signs in tablet photos.</p></a>
+<a href="https://github.com/muhamedaldias/luen"><small class="mono">02 / BROWSER EDITOR</small><br><strong>Lumen ↗</strong><p>Raster editing with layers, masks and on-device background removal.</p></a>
+<a href="https://github.com/muhamedaldias/translator"><small class="mono">03 / LANGUAGE TOOLING</small><br><strong>EN ↔ Arabic Translation Pack ↗</strong><p>Terminology, placeholders and quality checks in both directions.</p></a>
+<a href="https://github.com/muhamedaldias/culturaldna-matchmaker"><small class="mono">04 / RESEARCH PROTOTYPE</small><br><strong>CulturalDNA ↗</strong><p>Inspect taste signals and the reasoning behind recommendations.</p></a>
+</div></section>
+<div id="outro"><nav class="social" aria-label="Social links"><a href="https://muhamedaldias-portfolio.vercel.app/">Portfolio ↗</a><a href="https://www.linkedin.com/in/muhammed-aldias">LinkedIn ↗</a><a href="https://x.com/muhamedaldias">X ↗</a><a href="https://www.instagram.com/muhamedaldias/">Instagram ↗</a></nav><img class="graphic footer" data-asset="footer" alt="Decorative terminal: Everything up-to-date."></div>
+<div id="two" class="comparison" aria-label="Dark and light comparison"><div><span class="caption mono">01 / DARK</span><img class="graphic hero" data-asset="hero" data-mode="dark" alt="Dark profile design."></div><div><span class="caption mono">02 / LIGHT</span><img class="graphic hero" data-asset="hero" data-mode="light" alt="Light profile design."></div></div>
+<noscript><p>Enable JavaScript for the local cinematic playback, or view the profile on <a href="https://github.com/muhamedaldias/muhamedaldias_v2">GitHub</a>.</p></noscript>
+</div>
+</main>
+</div>
+<div class="pin" aria-hidden="true"><b></b></div><div class="scan" aria-hidden="true"></div>
+<svg class="cursor" aria-hidden="true" viewBox="0 0 16 21"><path fill="#fff" stroke="#201418" d="M1 1v18l4.3-5 3 6 3-1.4-3-6H15Z"/></svg>
+<script>
+const ART = __ART__;
+const root=document.documentElement;
+const media=matchMedia('(prefers-color-scheme: light)');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const film=document.querySelector('#film'),theme=document.querySelector('#theme'),two=document.querySelector('#two');
+const cursor=document.querySelector('.cursor'),scan=document.querySelector('.scan'),bar=document.querySelector('.pin b');
+let timers=[], generation=0;
+function paint(scope=document) {
+  scope.querySelectorAll('img[data-asset]').forEach(im=>{
+    const key=im.dataset.asset+'-'+(im.dataset.mode||root.dataset.theme);
+    const next=URL.createObjectURL(new Blob([ART[key]],{type:'image/svg+xml'}));
+    const prev=im.dataset.objectUrl;
+    im.dataset.objectUrl=next; im.src=next;
+    if(prev) URL.revokeObjectURL(prev);
+  });
+}
+function setTheme(light) {
+  root.dataset.theme=light?'light':'dark';
+  theme.textContent=light?'Dark theme':'Light theme'; paint();
+}
+function stop() {
+  generation++; timers.forEach(clearTimeout);timers=[];
+  film.setAttribute('aria-pressed','false');film.textContent='Play cinematic';
+  document.body.classList.remove('film');scan.classList.remove('on');bar.style.width='0';
+  // Cancel an active smooth scroll so mouse and keyboard take over immediately.
+  window.scrollTo({top:window.scrollY,behavior:'instant'});
+}
+function schedule(fn,ms){const run=generation; timers.push(setTimeout(()=>{if(run===generation)fn()},ms))}
+function scene(target, px,position='start'){
+  const el=document.querySelector(target);
+  el.classList.remove('reveal');
+  el.querySelectorAll('.logs li,.chips span,.cards a').forEach((item,i)=>item.style.setProperty('--index',i));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('reveal')));
+  el.scrollIntoView({behavior:'smooth',block:position});
+  scan.classList.add('on'); schedule(()=>scan.classList.remove('on'),260);
+  cursor.style.transform='translate('+Math.round(innerWidth*px)+'px,'+Math.round(innerHeight*.58)+'px)';
+  paint(el);
+}
+function play(){
+  if(film.getAttribute('aria-pressed')==='true'){stop();return}
+  stop(); two.classList.remove('on');
+  if(reduce.matches){two.classList.add('on');paint(two);two.scrollIntoView();return}
+  film.setAttribute('aria-pressed','true');film.textContent='Stop cinematic';document.body.classList.add('film');
+  window.scrollTo({top:0,behavior:'instant'});paint();
+  cursor.style.transform='translate('+Math.round(innerWidth*.72)+'px,'+Math.round(innerHeight*.45)+'px)';
+  [[3600,'#about',.46],[6500,'#activity',.63],[10100,'#projects',.75],[12900,'#outro',.58]].forEach(([ms,sel,x])=>schedule(()=>scene(sel,x),ms));
+  schedule(()=>{two.classList.add('on');paint(two);scene('#two',.71,'end')},14800);
+  schedule(stop,16700);
+}
+theme.addEventListener('click',()=>setTheme(root.dataset.theme!=='light'));
+document.querySelector('#replay').addEventListener('click',()=>paint());
+film.addEventListener('click',play);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+window.addEventListener('wheel',()=>{if(document.body.classList.contains('film'))stop()},{passive:true});
+window.addEventListener('touchstart',e=>{if(!e.target.closest('.controls')&&document.body.classList.contains('film'))stop()},{passive:true});
+window.addEventListener('scroll',()=>{if(document.body.classList.contains('film'))bar.style.width=(100*Math.max(0,scrollY)/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'},{passive:true});
+reduce.addEventListener('change',()=>{stop();paint()});
+setTheme(media.matches);
+</script>
+</body>
+</html>
