@@ -220,7 +220,6 @@ def board(c, keys, vals, counts):
         body+=rect(x,63,205,78,c["plate"],4)
         body+=text(x+12,103,str(n),28,c["red"],'font-weight="700"')+text(x+12,124,label,13,c["muted"])
     body+=text(26,173,"ACTIVE DAYS / LAST 5 MONTHS",14,c["fg"])
-    body+=text(495,173,"CONTRIBUTION INTENSITY",14,c["fg"])
     for i,(month,n) in enumerate(monthly):
         x=30+i*88
         for j in range(10):
@@ -233,16 +232,33 @@ def board(c, keys, vals, counts):
                            extra=f'class="build" style="--lag:{.24+j*.09:.2f}s;--cycle:14s"')
         body+=text(x+28.5,193,str(n),16,c["red"],'text-anchor="middle"')
         body+=text(x+28.5,286,month,13,c["muted"],'text-anchor="middle"')
-    bins=[vals.count(i) for i in range(5)]
-    cells=[]
-    remainders=sorted(range(5), key=lambda i: (bins[i]*100)%total, reverse=True)
-    counts=[n*100//total for n in bins]
-    for i in remainders[:100-sum(counts)]:
-        counts[i]+=1
-    for i,k in enumerate([i for i,n in enumerate(counts) for _ in range(n)]):
-        cells.append((495+i%20*18,193+i//20*17,13,c["cells"][k],i/140))
-    body+=twinkle(cells,"waffle","14")
-    body+=text(495,286,"QUIET",13,c["muted"])+text(838,286,"HIGH",13,c["muted"])
+    # One date per cell, not a histogram of activity levels.
+    recent=list(zip(keys,vals,counts))[-14:]
+    body+=('<style>.recent-shine{opacity:0;animation:recent-sweep 14s var(--trail-delay,0s) both infinite}'
+           '@keyframes recent-sweep{0%,7%,28%,100%{opacity:0} 13%{opacity:.31} 19%{opacity:.08}}'
+           '@media(prefers-reduced-motion:reduce){.recent-shine{animation:none;opacity:0}}</style>')
+    body+=text(495,173,"RECENT ACTIVITY / 14 DAYS",14,c["fg"])
+    body+=text(875,173,f"{recent[0][0]:%d %b}–{recent[-1][0]:%d %b}",11,c["muted"],'text-anchor="end"')
+    for i,(day,level,count) in enumerate(recent):
+        row,col=divmod(i,7)
+        x,y=496+54*col,189+49*row
+        body+=f'<g class="recent-day" data-date="{day.isoformat()}" data-count="{count}">'
+        body+=f'<title>{day:%d %b %Y}: {count:,} visible contributions</title>'
+        body+=rect(x,y,39,39,c["cells"][0],4,f'stroke="{c["line"]}"')
+        if level:
+            delay=.20+col*.14+row*.19
+            body+=rect(x,y,39,39,c["cells"][level],4,
+                       f'class="build" style="--lag:{delay:.2f}s;--cycle:14s"')
+            shine_delay=.38+col*.18+row*.21
+            body+=rect(x+1,y+1,37,37,"none",4,
+                       f'class="recent-shine" style="--trail-delay:{shine_delay:.2f}s" stroke="{c["red"]}" stroke-width="2"')
+        if i==len(recent)-1:
+            body+=rect(x-2,y-2,43,43,"none",6,f'stroke="{c["red"]}" stroke-width="1"')
+        halo=f'text-anchor="middle" paint-order="stroke" stroke="{c["bg"]}" stroke-width="1.8" stroke-linejoin="round"'
+        body+=text(x+19.5,y+16,f"{day.day:02d}",14,c["fg"],halo+' font-weight="700"')
+        body+=text(x+19.5,y+32,f"{count:,}",11,c["fg"],halo)
+        body+='</g>'
+    body+=text(495,298,"DATE / VISIBLE CONTRIBUTIONS",10,c["muted"],'letter-spacing=".55"')
     body+=f'<path d="M25 307H875" stroke="{c["line"]}"/>'
     body+=text(25,333,"■  CONTRIBUTION TRAIL",16,c["fg"],'font-weight="700"')
     cells=[]
@@ -253,9 +269,9 @@ def board(c, keys, vals, counts):
         if day.day<=7 and day.month not in months and x<834:
             months.add(day.month)
             body+=text(x,353,day.strftime("%b"),11,c["muted"])
-        body+=rect(x,y,11,11,c["cells"][0])
+        body+=rect(x,y,13,13,c["cells"][0])
         if v:
-            cells.append((x,y,11,c["cells"][v],week/54))
+            cells.append((x,y,13,c["cells"][v],week/54))
     for y,l in [(373,"SU"),(415,"WE"),(457,"SA")]:
         body+=text(29,y,l,10,c["muted"])
     body+=twinkle(cells,"calendar","15")
