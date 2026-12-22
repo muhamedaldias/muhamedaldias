@@ -108,9 +108,6 @@ def hero(c, portrait):
            +twinkle(name_tiles,"name")+'</mask></defs>'
            f'<g mask="url(#name-tiles)"><path fill="url(#name-ink)" transform="{WORDMARK_TRANSFORM}" d="{WORDMARK}"/></g>')
     body+=rect(332,133,504,2,c["red"],0,'class="shimmer"')+rect(91,161,160,2,c["red"],0,'class="shimmer"')
-    body+=text(329,207,"MUHAMMAD FAISAL AL-DA’IS",23,c["fg"],'font-weight="700" letter-spacing="1"')
-    body+=text(329,231,"Offline computer vision / Arabic–English tools",15,c["muted"])
-    body+=text(329,256,"@muhamedaldias",15,c["red"])
     return svg(900,304,"Muhammad Faisal Al-Da’is", "A pixel portrait and an italic Muhammad wordmark appear through crimson contribution tiles. Offline computer vision and Arabic–English software.",c,body)
 
 def run(values):
