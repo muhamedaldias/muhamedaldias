@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/hero-dark.svg">
-  <img width="900" src="./assets/squares/hero-light.svg" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/hero-dark.svg?v=signal-ice">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/hero-light.svg?v=signal-ice" alt="Muhammad Faisal Al-Da’is — pixel portrait and first name assembling from contribution squares.">
 </picture>
 
 # Muhammad Faisal Al-Da’is
@@ -26,8 +26,8 @@
 ### ■ activity  ·  public contribution calendar
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-dark.svg?v=monthly-wide-42a2ccc">
-  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-light.svg?v=monthly-wide-42a2ccc" alt="Public activity: monthly active days, streaks and the contribution calendar.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-dark.svg?v=signal-ice">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/activity-light.svg?v=signal-ice" alt="Public activity: monthly active days, streaks and the contribution calendar.">
 </picture>
 
 [View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
@@ -44,8 +44,8 @@
 [Portfolio ↗](https://muhamedaldias-portfolio.vercel.app/) · [LinkedIn ↗](https://www.linkedin.com/in/muhammed-aldias) · [GitHub ↗](https://github.com/muhamedaldias) · [Instagram ↗](https://www.instagram.com/muhamedaldias/)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/squares/footer-dark.svg">
-  <img width="900" src="./assets/squares/footer-light.svg" alt="Decorative terminal: git push origin main. Everything up-to-date.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/footer-dark.svg?v=signal-ice">
+  <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/main/assets/squares/footer-light.svg?v=signal-ice" alt="Decorative terminal: git push origin main. Everything up-to-date.">
 </picture>
 
 [Download the cinematic preview](./signal-preview.html) · [How it works](./START-HERE.md)
