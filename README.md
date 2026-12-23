@@ -23,8 +23,6 @@
   <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/refs/heads/main/assets/squares/activity-light.svg" alt="Public activity: monthly active days, streaks and the contribution calendar.">
 </picture>
 
-[View live contributions on GitHub ↗](https://github.com/muhamedaldias#contribution-graph) · The board refreshes daily from the public GitHub calendar. The date on the board is UTC and the latest day may still change. Each bar counts **active days in one calendar month**, across the latest five months; the total counts **visible contributions**, not commits alone. The yearly calendar uses GitHub’s activity levels.
-
 <picture>
   <img width="900" src="https://raw.githubusercontent.com/muhamedaldias/muhamedaldias/2a3ea9745686d8c1557d4c4194ff2e39222f1f2f/assets/squares/footer-light.svg" alt="Decorative terminal: git push origin main. Everything up-to-date.">
 </picture>
