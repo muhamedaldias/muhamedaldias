@@ -16,6 +16,7 @@ from signal_config import load_config, section as section_cfg
 from signal_signature import SIGNATURE_HEIGHT, SIGNATURE_PATH, SIGNATURE_WIDTH
 from signal_theme import (
     BASE_CSS,
+    CHAPTERS,
     MONO,
     THEMES,
     arabic,
@@ -25,6 +26,7 @@ from signal_theme import (
     lin,
     radial,
     rect,
+    roman_numeral,
     text,
     write_asset,
 )
@@ -720,6 +722,7 @@ def footer(c, cfg):
     body = ""
     defs += gradient_stops(c, "markGrad")
     defs += lin("rule", 26, 0, 874, 0, [("0", c["cyan"], ".5"), (".55", c["violet"], ".25"), ("1", c["pink"], ".08")])
+    defs += lin("leadInk", 252, 0, 650, 0, [("0", c["line2"], ".18"), (".45", c["muted"], ".62"), ("1", c["line2"], ".22")])
     defs += (
         '<linearGradient id="checkInk" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{c["cyan"]}"/><stop offset=".55" stop-color="{c["violet"]}"/>'
@@ -728,9 +731,22 @@ def footer(c, cfg):
     body += f'<text x="26" y="32" fill="{c["cyan"]}" font-family="{MONO}" font-size="16" font-weight="700">$</text>'
     body += text(46, 32, foot["command"], 16, c["fg"], weight=700, family=MONO)
     body += text(874, 31, foot["end_label"], 10.5, c["muted"], weight=700, anchor="end", spacing=1.5, family=MONO)
+    body += (
+        '<line x1="252" y1="27.3" x2="650" y2="27.3" stroke="url(#leadInk)" stroke-width="1.7" '
+        'stroke-linecap="round" stroke-dasharray="0.1 5.6"/>'
+    )
     body += rect(26, 43, 848, 1, "url(#rule)")
 
-    # spectrum carrier: one square per tick, a wave travels along it
+    # spectrum carrier: one square per tick, a wave travels along it and both ends fade softly
+    defs += (
+        '<linearGradient id="carrierInk" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="874" y2="0">'
+        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff" stop-opacity="1"/>'
+        '<stop offset=".95" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
+        "</linearGradient>"
+    )
+    defs += '<mask id="carrierFade" maskUnits="userSpaceOnUse" x="26" y="48" width="848" height="16">'
+    defs += '<rect x="26" y="48" width="848" height="16" fill="url(#carrierInk)"/></mask>'
+    body += '<g mask="url(#carrierFade)">'
     n = 85
     for i in range(n):
         x = 26 + i * 10
@@ -739,6 +755,7 @@ def footer(c, cfg):
             f'<rect class="wave" x="{x}" y="52" width="8" height="8" rx="2" fill="{col}" '
             f'style="animation-delay:-{i * 0.054:.3f}s"/>'
         )
+    body += "</g>"
 
     body += '<g class="ok">'
     body += f'<circle cx="32" cy="82" r="7" fill="none" stroke="url(#checkInk)" stroke-width="1.6"/>'
@@ -746,6 +763,30 @@ def footer(c, cfg):
     body += "</g>"
     body += text(46, 86, foot["status"], 12.5, c["muted"], weight=500, family=MONO)
     body += text(874, 86, profile["build"], 10, c["dim"], weight=700, anchor="end", spacing=1.4, family=MONO)
+
+    # transmission log: the four chapters in Roman numerals, closed by a mint check
+    stages = [section_cfg(cfg, sid)["stage_en"] for sid in CHAPTERS]
+    numerals = [roman_numeral(i + 1) for i in range(len(CHAPTERS))]
+    log_plain = " · ".join(f"{num} {stage}" for num, stage in zip(numerals, stages))
+    log_x, log_size, log_spacing = 306.0, 9.6, 1.05
+    log_body = ""
+    for i, (num, stage) in enumerate(zip(numerals, stages)):
+        if i:
+            log_body += f'<tspan fill="{c["dim"]}"> · </tspan>'
+        log_body += f'<tspan fill="{c["grad"][i]}">{num}</tspan><tspan fill="{c["fg"]}"> {escape(stage)}</tspan>'
+    body += (
+        f'<text x="{log_x}" y="86" font-family="{MONO}" font-size="{log_size}" font-weight="700" '
+        f'letter-spacing="{log_spacing}">{log_body}</text>'
+    )
+    loop_cx = round(log_x + mono_w(log_plain, log_size, log_spacing) + 17, 1)
+    loop_cy = 82.6
+    body += '<g class="loop">'
+    body += f'<circle cx="{loop_cx}" cy="{loop_cy}" r="5.6" fill="none" stroke="{c["mint"]}" stroke-width="1.3"/>'
+    body += (
+        f'<path d="M{round(loop_cx - 2.6, 2)} {round(loop_cy + .2, 2)} L{round(loop_cx - .6, 2)} {round(loop_cy + 2.2, 2)} '
+        f'L{round(loop_cx + 3, 2)} {round(loop_cy - 2, 2)}" fill="none" stroke="{c["mint"]}" stroke-width="1.5" '
+        'stroke-linecap="round" stroke-linejoin="round"/></g>'
+    )
 
     # colophon: self-writing signature, bilingual closing line and circular seal
     defs += lin("sep", 26, 0, 874, 0, [("0", c["cyan"], ".42"), (".5", c["violet"], ".22"), ("1", c["pink"], ".05")])
@@ -826,13 +867,16 @@ def footer(c, cfg):
         "38%,100%{transform:translate(444px,170px);opacity:0}}"
         ".sealSpin{transform-box:fill-box;transform-origin:center;animation:sealSpin 34s linear infinite}"
         "@keyframes sealSpin{to{transform:rotate(360deg)}}"
-        "@media(prefers-reduced-motion:reduce){.wave{animation:none;opacity:.8}.ok{animation:none;opacity:.9}"
+        ".loop{animation:ok 4.8s ease-in-out infinite}"
+        "@media(prefers-reduced-motion:reduce){.wave{animation:none;opacity:.8}.ok,.loop{animation:none;opacity:.9}"
         ".sigWipe{animation:none;transform:none}.sigInk{animation:none;opacity:1}.sigNib{display:none}.sealSpin{animation:none}}"
     )
     title = f"{foot['end_label']} · {profile['name_en']} — {profile['brand']}"
     desc = (
-        f"Decorative colophon; no command is executed. Terminal line: $ {foot['command']} — {foot['status']}. "
-        "A wave travels along a spectrum of 85 squares. "
+        f"Decorative colophon; no command is executed. Terminal line: $ {foot['command']} — {foot['status']}, "
+        f"with a dotted leader to {foot['end_label']}. "
+        "A wave travels along a spectrum of 85 squares that fades softly at both ends. "
+        f"A transmission log reads {log_plain}, closed by a mint check. "
         f"A gradient signature reading {foot['signature_en']} writes itself beside a circular seal carrying "
         f"{foot['seal_ar']} and {foot['seal_sub']}. Closing line: {foot['closing_ar']} / {foot['closing_en'].rstrip('.')}."
     )

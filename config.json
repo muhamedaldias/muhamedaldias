@@ -27,6 +27,10 @@
     "en": "Signal before noise.",
     "ar": "الإشارة قبل الضجيج."
   },
+  "story": {
+    "en": "THE SIGNAL PATH",
+    "ar": "مسار الإشارة"
+  },
   "now": {
     "label_en": "NOW",
     "label_ar": "الآن",
@@ -103,34 +107,58 @@
     {
       "id": "about",
       "no": "01",
+      "no_ar": "٠١",
+      "roman": "I",
       "ar": "عنّي",
       "en": "ABOUT",
       "command": "git log --graph",
-      "meta": "05 NODES"
+      "stage_en": "CAPTURE",
+      "stage_ar": "التقاط",
+      "meta": "05 NODES",
+      "beat_en": "Before anything is built, a signal is caught: five nodes, logged in the open.",
+      "beat_ar": "قبل أن يُبنى أي شيء، تُلتقط الإشارة: خمس عُقد مسجّلة في العلن."
     },
     {
       "id": "stack",
       "no": "02",
+      "no_ar": "٠٢",
+      "roman": "II",
       "ar": "العدّة",
       "en": "STACK",
       "command": "ls ~/stack",
-      "meta": "04 LAYERS · 12 TOOLS"
+      "stage_en": "DECODE",
+      "stage_ar": "فكّ",
+      "meta": "04 LAYERS · 12 TOOLS",
+      "beat_en": "Decoded into tools: four layers, twelve marks, each tagged with how much it is used.",
+      "beat_ar": "تُفكّ إلى أدوات: أربع طبقات واثنتا عشرة علامة، كلٌّ موسومة بمقدار استخدامها."
     },
     {
       "id": "activity",
       "no": "03",
+      "no_ar": "٠٣",
+      "roman": "III",
       "ar": "النبض",
       "en": "ACTIVITY",
       "command": "public contribution calendar",
-      "meta": "365 DAYS"
+      "stage_en": "PULSE",
+      "stage_ar": "نبض",
+      "meta": "365 DAYS",
+      "beat_en": "A year measured as a pulse: one point per day, milestones marked on the curve.",
+      "beat_ar": "عام مقيس كنَبض: نقطة لكل يوم، ومحطات موسومة على المنحنى."
     },
     {
       "id": "projects",
       "no": "04",
+      "no_ar": "٠٤",
+      "roman": "IV",
       "ar": "الأعمال",
       "en": "PROJECTS",
       "command": "open ./selected-work",
-      "meta": "04 SELECTED"
+      "stage_en": "TRANSMIT",
+      "stage_ar": "إرسال",
+      "meta": "04 SELECTED",
+      "beat_en": "Sent outward: four selected builds, then four field plates from the work itself.",
+      "beat_ar": "تُرسل إلى الخارج: أربعة مشاريع مختارة، ثم أربع لوحات ميدانية من صميم العمل."
     }
   ],
   "stack": {

@@ -11,6 +11,8 @@ from pathlib import Path
 
 from signal_config import load_config, section as section_cfg
 from signal_theme import (
+    CHAPTERS,
+    CHAPTER_DWELL_MS,
     MONO,
     THEMES,
     arabic,
@@ -63,6 +65,38 @@ def card_chrome(c, defs, w, h, rx=16):
     return defs, glare
 
 
+def leader_width(value, size, mono=False, spacing=0.0, safety=1.06, pad=6.0):
+    """Conservative advance-width estimate so dotted leaders never touch their labels."""
+    narrow = "iljtfrI1.,:;'!|"
+    wide = "mwMW"
+    upper = "ABCDEFGHJKLNOPQRSTUVWXYZ"
+    units = 0.0
+    for ch in value:
+        if mono:
+            units += 0.62
+        elif ch == " ":
+            units += 0.29
+        elif ch in narrow:
+            units += 0.32
+        elif ch in wide:
+            units += 0.86
+        elif ch == "↔":
+            units += 1.0
+        elif ch in upper:
+            units += 0.70
+        else:
+            units += 0.55
+    return round((units * size + spacing * max(0, len(value) - 1)) * safety + pad, 1)
+
+
+def dotted_leader(x1, x2, y, stroke, width=1.6, gap=4.4):
+    """A single dotted leader line (round caps make crisp leader dots)."""
+    return (
+        f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{stroke}" stroke-width="{width}" '
+        f'stroke-linecap="round" stroke-dasharray="0.1 {gap}"/>'
+    )
+
+
 def about(c, theme, compact):
     w, h = (392, 348) if compact else (900, 234)
     sec = section_cfg(CFG, "about")
@@ -87,6 +121,14 @@ def about(c, theme, compact):
         col = tags[i % len(tags)]
         tag = entry["tag"]
         lines = entry["compact"] if compact else [entry["en"]]
+        sha = sha256(tag.encode()).hexdigest()[:7]
+        leader = ""
+        if not compact:
+            lx1 = round(244 + leader_width(entry["en"], 15.8), 1)
+            lx2 = round(w - 28 - leader_width(sha, 11, mono=True, spacing=.6) - 10, 1)
+            if lx2 - lx1 >= 18:
+                defs += lin(f"leader{i}", lx1, 0, lx2, 0, [("0", col, ".14"), (".45", col, ".5"), ("1", col, ".72")])
+                leader = dotted_leader(lx1, lx2, round(ry + 18.4, 1), f"url(#leader{i})")
         body += (
             f'<g class="row" style="--i:{i}">'
             + rect(18, ry, w - 36, rh, c["plate"], rx, f'fill-opacity=".78" stroke="{c["line"]}" stroke-width="1"')
@@ -97,12 +139,13 @@ def about(c, theme, compact):
             + rect(29 if compact else 34, round(first_cy + i * step - 4, 1), 8, 8, col, 2.4)
             + text(46 if compact else 56, round(ry + (21 if compact else 22.5), 1), tag,
                    13.4 if compact else 14.5, col, weight=700, spacing=.3, family=MONO)
+            + leader
             + "".join(
                 text(46 if compact else 244, round(ry + (38 if compact else 22.5) + j * 15, 1), line,
                      13.2 if compact else 15.8, c["fg"], weight=500)
                 for j, line in enumerate(lines)
             )
-            + ("" if compact else text(w - 28, round(ry + 22.5, 1), sha256(tag.encode()).hexdigest()[:7],
+            + ("" if compact else text(w - 28, round(ry + 22.5, 1), sha,
                                         11, c["dim"], weight=600, anchor="end", spacing=.6, family=MONO))
             + "</g>"
         )
@@ -119,9 +162,10 @@ def about(c, theme, compact):
         + CARD_CSS
         + "@media(prefers-reduced-motion:reduce){.row,.ring{animation:none}.ring{opacity:0}}"
     )
-    title = f"{sec['ar']} · about · git log --graph"
+    title = f"{sec['roman']} · {sec['ar']} · about · git log --graph"
     desc = (
-        "About panel styled as a git log. "
+        f"Chapter {sec['roman']} ({sec['stage_en']} / {sec['stage_ar']}). "
+        "About panel styled as a git log with dotted leaders to each short commit hash. "
         + "; ".join(f"{entry['tag']} — {entry['en']}" for entry in log)
         + "."
     )
@@ -256,29 +300,102 @@ def stack(c, theme, compact):
     return document(w, h, title, desc, c, defs, inner, css=css, base_css="", rx=16, intrinsic=True)
 
 
-def _pulse_css(dx, blip_dur=6.2):
+BLIP_RULE_S = 21.6  # seconds for a blip to cross the whole rule; a chapter sweeps only its own segment
+
+
+def _pulse_css(dx, blip_dur):
     return (
         ".pulse{animation:pulse 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}"
         "@keyframes pulse{0%{opacity:.95;transform:scale(1)}70%{opacity:.2;transform:scale(2.4)}100%{opacity:0;transform:scale(2.4)}}"
-        f".blip{{animation:blip {blip_dur}s cubic-bezier(.35,0,.25,1) infinite}}"
-        f"@keyframes blip{{0%,12%{{transform:translateX(0);opacity:0}}16%{{opacity:1}}60%{{opacity:.9}}74%,100%{{transform:translateX({dx}px);opacity:0}}}}"
+        f".blip{{animation:blip {blip_dur:.2f}s cubic-bezier(.35,0,.25,1) infinite}}"
+        f"@keyframes blip{{0%,14%{{transform:translateX(0);opacity:0}}19%{{opacity:1}}66%{{opacity:.9}}"
+        f"82%,100%{{transform:translateX({dx}px);opacity:0}}}}"
         "@media(prefers-reduced-motion:reduce){.pulse,.blip{animation:none}.blip{opacity:0}.pulse{opacity:.8}}"
     )
 
 
-def _blip_gradient(c):
+def _blip_gradient(c, col):
     return (
         '<linearGradient id="blipInk" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{c["cyan"]}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{c["violet"]}"/>'
-        f'<stop offset="1" stop-color="{c["pink"]}" stop-opacity="0"/></linearGradient>'
+        f'<stop offset="0" stop-color="{col}" stop-opacity="0"/>'
+        f'<stop offset=".5" stop-color="{col}" stop-opacity=".95"/>'
+        f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient>'
     )
 
 
+def _chapter_segments(x0, x1):
+    """Four chapter cells along the hairline; widths follow each chapter's dwell in the story score."""
+    weights = [CHAPTER_DWELL_MS[sid] for sid in CHAPTERS]
+    total = sum(weights)
+    span = x1 - x0
+    bounds = [float(x0)]
+    acc = 0
+    for weight in weights:
+        acc += weight
+        bounds.append(round(x0 + span * acc / total, 2))
+    bounds[-1] = float(x1)
+    return [(bounds[i], bounds[i + 1]) for i in range(len(weights))]
+
+
+def _stage_tag(c, sec, idx, x, y, size, spacing):
+    return (
+        f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" font-weight="800" '
+        f'letter-spacing="{spacing}" text-anchor="end">'
+        f'<tspan fill="{c["grad"][idx]}">{escape(sec["roman"])}</tspan>'
+        f'<tspan fill="{c["dim"]}"> · </tspan>'
+        f'<tspan fill="{c["fg"]}">{escape(sec["stage_en"])}</tspan></text>'
+    )
+
+
+def _signal_path(c, defs, x0, x1, rule_y, cur, compact):
+    """Four-node signal path on the hairline: past nodes filled, current pulses, future hollow."""
+    segs = _chapter_segments(x0, x1)
+    nodes = [round((a + b) / 2, 2) for a, b in segs]
+    cy = round(rule_y + 0.75, 2)
+    r = 3.8 if compact else 4.2
+    out = ""
+    for j, (a, b) in enumerate(segs):
+        col = c["grad"][j]
+        if j < cur:
+            stops = [("0", col, ".80"), ("1", col, ".58")]
+        elif j == cur:
+            stops = [("0", col, ".66"), ("1", col, ".30")]
+        else:
+            stops = [("0", col, ".20"), ("1", col, ".10")]
+        defs += lin(f"seg{j}", a, 0, b, 0, stops)
+        out += rect(a, rule_y, round(b - a, 2), 1.5, f"url(#seg{j})", .75)
+    a, b = segs[cur]
+    seg_w = round(b - a, 2)
+    blip_w = 34 if compact else 46
+    pad = 5 if compact else 7
+    blip_x = round(a + pad, 2)
+    dx = round(max(0.0, seg_w - 2 * pad - blip_w), 2)
+    blip_dur = round(BLIP_RULE_S * seg_w / (x1 - x0), 2)
+    out += (
+        f'<rect class="blip" x="{blip_x}" y="{rule_y - .25}" width="{blip_w}" height="2" rx="1" '
+        'fill="url(#blipInk)"/>'
+    )
+    for j, nx in enumerate(nodes):
+        col = c["grad"][j]
+        if j < cur:
+            out += f'<circle cx="{nx}" cy="{cy}" r="{r - .5}" fill="{col}" fill-opacity=".9"/>'
+        elif j == cur:
+            out += f'<circle class="pulse" cx="{nx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="1.3"/>'
+            out += f'<circle cx="{nx}" cy="{cy}" r="{r}" fill="{col}"/>'
+            out += f'<circle cx="{nx}" cy="{cy}" r="{round(r - 2.2, 2)}" fill="{c["bg0"]}" fill-opacity=".82"/>'
+        else:
+            out += (
+                f'<circle cx="{nx}" cy="{cy}" r="{r - .5}" fill="none" stroke="{c["muted"]}" '
+                'stroke-opacity=".55" stroke-width="1.3"/>'
+            )
+    return defs, out, dx, blip_dur
+
+
 def section_strip(c, theme, sec, compact):
-    """Unified bilingual section strip: number, Arabic title, EN mono command, hairline, signal pulse."""
+    """Unified bilingual section strip: number, Arabic title, EN command, stage tag and a four-node signal path."""
     w, h = (440, 68) if compact else (900, 66)
-    defs = _blip_gradient(c)
+    idx = CHAPTERS.index(sec["id"])
+    defs = _blip_gradient(c, c["grad"][idx])
     body = ""
     if compact:
         x0, x1, rule_y = 18, 422, 59
@@ -287,13 +404,12 @@ def section_strip(c, theme, sec, compact):
         body += text(40, 32, sec["no"], 13.5, "url(#noInk)", weight=800, spacing=.8, family=MONO)
         body += f'<rect x="68" y="15" width="1" height="21" fill="{c["line2"]}" fill-opacity=".8"/>'
         body += arabic(80, 33, sec["ar"], 24, c["fg"], weight=700, anchor="end")
+        body += _stage_tag(c, sec, idx, 316, 31, 9.0, 1.0)
         body += text(396, 31, sec["en"], 10.6, c["muted"], weight=800, anchor="end", spacing=1.7, family=MONO)
         body += f'<circle cx="412" cy="27" r="3" fill="{c["mint"]}"/>'
-        body += f'<circle class="pulse" cx="412" cy="27" r="3" fill="none" stroke="{c["mint"]}" stroke-width="1.3"/>'
         body += text(18, 51, "$", 11.2, c["cyan"], weight=700, family=MONO)
         body += text(29, 51, sec["command"], 11.2, c["muted"], weight=500, family=MONO)
         body += text(422, 51, sec["meta"], 9.4, c["dim"], weight=700, anchor="end", spacing=1.1, family=MONO)
-        blip_w, blip_x = 40, 18
     else:
         x0, x1, rule_y = 22, 878, 57
         body += mark(c, 22, 23, size=4.6, step=5.8, rx=1.3)
@@ -306,17 +422,19 @@ def section_strip(c, theme, sec, compact):
             f'fill="{c["fg"]}">{escape(sec["en"])} <tspan fill="{c["muted"]}" font-weight="500" letter-spacing=".2">'
             f'/ {escape(sec["command"])}</tspan></text>'
         )
+        body += _stage_tag(c, sec, idx, 682, 41, 10.0, 1.2)
         body += text(852, 41, sec["meta"], 10.5, c["dim"], weight=700, anchor="end", spacing=1.3, family=MONO)
         body += f'<circle cx="872" cy="36" r="3.2" fill="{c["mint"]}"/>'
-        body += f'<circle class="pulse" cx="872" cy="36" r="3.2" fill="none" stroke="{c["mint"]}" stroke-width="1.3"/>'
-        blip_w, blip_x = 46, 22
-    defs += lin("headRule", x0, 0, x1, 0, [("0", c["cyan"], ".55"), (".55", c["violet"], ".28"), ("1", c["pink"], ".08")])
-    body += rect(x0, rule_y, x1 - x0, 1.5, "url(#headRule)", .75)
-    body += f'<rect class="blip" x="{blip_x}" y="{rule_y - .25}" width="{blip_w}" height="2" rx="1" fill="url(#blipInk)"/>'
-    dx = x1 - blip_x - blip_w
-    css = _pulse_css(dx)
-    title = f"{sec['no']} · {sec['ar']} · {sec['en']} / {sec['command']}"
-    desc = f"{sec['no']} · {sec['ar']} ({sec['en']}) — {sec['command']} · {sec['meta']}"
+    defs, path, dx, blip_dur = _signal_path(c, defs, x0, x1, rule_y, idx, compact)
+    body += path
+    css = _pulse_css(dx, blip_dur)
+    title = f"{sec['roman']} · {sec['no']} · {sec['ar']} · {sec['en']} / {sec['command']}"
+    desc = (
+        f"{sec['no']} · {sec['ar']} ({sec['en']} / {sec['command']} · {sec['meta']}) — "
+        f"chapter {sec['roman']} of IV, stage {sec['stage_en']} ({sec['stage_ar']}). "
+        f"{sec['beat_en']} / {sec['beat_ar']} "
+        f"Signal path: node {idx + 1} of 4 is live and its segment carries the travelling pulse."
+    )
     return document(w, h, title, desc, c, defs, body, css=css, base_css="", rx=14, intrinsic=True)
 
 
