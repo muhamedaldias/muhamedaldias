@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIGNAL / Spectrum · Muhammad Faisal</title>
+<title>SIGNAL / Spectrum · __NAME_EN__</title>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{color-scheme:dark;--bg:#05070f;--bg2:#090e1e;--panel:#0b1229;--plate:#111a36;--line:#2b3868;--ink:#eef2ff;--muted:#97a4d2;--dim:#6c79a8;--cyan:#5ee7ff;--blue:#6f97ff;--violet:#a184ff;--pink:#ff7bcd;--mint:#6ef2c4;--grad:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet),var(--pink))}
@@ -54,16 +54,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 .live-tag{color:var(--mint);letter-spacing:.12em;font-size:.66rem}
 .pane{padding:16px 20px 22px;display:grid;gap:2px}
 .graphic{display:block;width:100%;height:auto;border-radius:15px;color:var(--muted)}
-.hero{aspect-ratio:900/320}.activity{aspect-ratio:900/544}.footer{aspect-ratio:900/104}
-.intro{margin:10px 2px 0;color:var(--muted);font-size:.95rem}
+.hero{aspect-ratio:900/348}.activity{aspect-ratio:900/544}.footer{aspect-ratio:900/252}
+.strip{aspect-ratio:900/66;margin:0 0 10px}.now{aspect-ratio:900/64;margin:6px 0 2px}
 #outro{scroll-margin-top:20px}
 .js section,.js #outro{opacity:0;transform:translateY(22px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
 .js section.in,.js #outro.in,.js #two.in{opacity:1;transform:none}
 #start{opacity:1}
-section{scroll-margin-top:20px;margin-top:28px}
-.label{font-size:.8rem;letter-spacing:.09em;font-weight:700;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;gap:10px}
-.label::before{content:"";width:9px;height:9px;border-radius:2.5px;background:var(--grad);flex:none;box-shadow:0 0 12px color-mix(in srgb,var(--violet) 60%,transparent)}
-.label code{color:var(--muted);font-size:.9em;font-weight:500;letter-spacing:.02em}
+section{scroll-margin-top:20px;margin-top:24px}
+picture{display:block;margin:0}
 .logs{margin:0 0 0 4px;padding:0;list-style:none;display:grid;gap:7px;font-size:.83rem;color:var(--muted)}
 .logs li{position:relative;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 13px 9px 14px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--plate) 74%,transparent);transition:border-color .25s,transform .25s,background .25s}
 .logs li:hover{border-color:color-mix(in srgb,var(--violet) 55%,var(--line));transform:translateX(3px);background:color-mix(in srgb,var(--plate) 92%,transparent)}
@@ -106,32 +104,29 @@ section{scroll-margin-top:20px;margin-top:28px}
 .cursor path{fill:#fff;stroke:var(--bg)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.42s}
 @media(max-width:940px){.workspace{grid-template-columns:158px minmax(0,1fr);gap:16px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:650px){body{padding:0 12px 42px}.workspace{display:block}.rail{display:none}.pane{padding:11px 11px 15px}.screen-top{padding:10px 12px}.film .screen{transform:none}.cards,.comparison{grid-template-columns:1fr}.chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.chips svg{width:23px;height:23px}.controls button{font-size:.74rem;padding:8px 11px}.intro{font-size:.88rem}.label{font-size:.75rem}.logs li{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:650px){body{padding:0 12px 42px}.workspace{display:block}.rail{display:none}.pane{padding:11px 11px 15px}.screen-top{padding:10px 12px}.film .screen{transform:none}.cards,.comparison{grid-template-columns:1fr}.chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.chips svg{width:23px;height:23px}.controls button{font-size:.74rem;padding:8px 11px}.strip{aspect-ratio:440/68}.now{aspect-ratio:440/84}.logs li{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.cursor,.scan,.spot{display:none}.js section,.js #outro,.js #two{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="spot" aria-hidden="true"></div>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SIGNAL / <b>SPECTRUM</b></span><span aria-hidden="true">/ 002</span></div>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>__BRAND_A__ / <b>__BRAND_B__</b></span><span aria-hidden="true">/ __IDENT_TAIL__</span></div>
 <div class="controls"><button id="theme" type="button" aria-pressed="false">Light theme</button><button id="replay" type="button">Replay motion</button><button id="film" type="button" aria-pressed="false">Play cinematic</button></div></header>
 <div class="workspace">
-<aside class="rail"><div class="sigil" aria-hidden="true">▦</div><strong>Muhammad Faisal</strong><div class="handle mono">@muhamedaldias</div><p>Offline computer vision and Arabic–English software, drawn in spectrum light.</p><nav aria-label="Profile links"><a href="#about">About</a><a href="#stack">Stack</a><a href="#activity">Activity</a><a href="#projects">Projects</a><a href="https://github.com/muhamedaldias">GitHub ↗</a></nav><div class="status mono"><i></i> SNAPSHOT LIVE</div></aside>
+<aside class="rail"><div class="sigil" aria-hidden="true">▦</div><strong>__NAME_EN__</strong><div class="handle mono">@__HANDLE__</div><p>__TAGLINE_EN__<span lang="ar" dir="rtl" style="display:block;margin-top:4px">__TAGLINE_AR__</span></p><nav aria-label="Profile links"><a href="#about">About</a><a href="#stack">Stack</a><a href="#activity">Activity</a><a href="#projects">Projects</a><a href="__HANDLE_URL__">GitHub ↗</a></nav><div class="status mono"><i></i> SNAPSHOT LIVE</div></aside>
 <main class="screen" aria-label="SIGNAL / Spectrum profile">
-<div class="screen-top mono"><span class="where"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>muhamedaldias / README.md</span><span class="live-tag">● LIVE ART</span></div>
+<div class="screen-top mono"><span class="where"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>__HANDLE__ / README.md</span><span class="live-tag">● LIVE ART</span></div>
 <div class="pane">
-<div id="start"><img class="graphic hero" data-asset="hero" alt="SIGNAL / Spectrum hero: an aurora-tinted portrait inside a tiled glass card beside the gradient italic wordmark Muhammad."><p class="intro">I build offline computer-vision tools and Arabic–English software workflows. This page is the profile artwork — script-free SVGs, live via the public GitHub calendar.</p></div>
-<section id="about"><h2 class="label">about <code>git log --graph</code></h2><ul class="logs">
-<li><b>HEAD → SIGNAL</b> <span>Contribution squares become the profile</span></li><li><b>VISION</b> <span>Offline Ugaritic sign recognition</span></li><li><b>INTERFACES</b> <span>Lumen browser image editor</span></li><li><b>WORKFLOWS</b> <span>English ↔ Arabic translation checks</span></li><li><b>RESEARCH</b> <span>CulturalDNA taste signals</span></li></ul></section>
-<section id="stack"><h2 class="label">stack <code>ls ~/stack</code></h2><div class="chips">__STACK_CHIPS__</div></section>
-<section id="activity"><h2 class="label">activity <code>public calendar</code></h2><img class="graphic activity" data-asset="activity" alt="Public GitHub activity: 54 active days, streaks, monthly LED ladders and a glowing snake moving across the contribution calendar."><a class="caption" href="https://github.com/muhamedaldias#contribution-graph">See the live public graph ↗</a></section>
-<section id="projects"><h2 class="label">projects <code>selected work</code></h2><div class="cards">
-<a href="https://github.com/muhamedaldias/ugritic"><small>01 / OFFLINE VISION</small><br><strong>Ugritic ↗</strong><p>Research prototype for recognizing Ugaritic signs in tablet photos.</p></a>
-<a href="https://github.com/muhamedaldias/luen"><small>02 / BROWSER EDITOR</small><br><strong>Lumen ↗</strong><p>Raster editing with layers, masks and on-device background removal.</p></a>
-<a href="https://github.com/muhamedaldias/translator"><small>03 / LANGUAGE TOOLING</small><br><strong>EN ↔ Arabic Translation Pack ↗</strong><p>Terminology, placeholders and quality checks in both directions.</p></a>
-<a href="https://github.com/muhamedaldias/culturaldna-matchmaker"><small>04 / RESEARCH PROTOTYPE</small><br><strong>CulturalDNA ↗</strong><p>Inspect taste signals and the reasoning behind recommendations.</p></a>
+<div id="start"><img class="graphic hero" data-asset="hero" alt="__HERO_ALT__">__NOW_STRIP__</div>
+<section id="about" aria-label="__LABEL_ABOUT__">__ABOUT_STRIP__<ul class="logs">
+__LOGS_HTML__</ul></section>
+<section id="stack" aria-label="__LABEL_STACK__">__STACK_STRIP__<div class="chips">__STACK_CHIPS__</div></section>
+<section id="activity" aria-label="__LABEL_ACTIVITY__">__ACTIVITY_STRIP__<img class="graphic activity" data-asset="activity" alt="__ACTIVITY_ALT__"><a class="caption" href="https://github.com/__HANDLE__#contribution-graph">See the live public graph ↗</a></section>
+<section id="projects" aria-label="__LABEL_PROJECTS__">__PROJECTS_STRIP__<div class="cards">
+__PROJECT_CARDS__
 </div></section>
-<div id="outro"><nav class="social" aria-label="Social links"><a href="https://muhamedaldias-portfolio.vercel.app/">Portfolio ↗</a><a href="https://www.linkedin.com/in/muhammed-aldias">LinkedIn ↗</a><a href="https://x.com/muhamedaldias">X ↗</a><a href="https://www.instagram.com/muhamedaldias/">Instagram ↗</a></nav><img class="graphic footer" data-asset="footer" alt="Decorative terminal: git push origin main. Everything up-to-date."></div>
+<div id="outro"><nav class="social" aria-label="Social links">__SOCIAL_LINKS__</nav><img class="graphic footer" data-asset="footer" alt="__FOOTER_ALT__"></div>
 <div id="two" class="comparison" aria-label="Dark and light comparison"><div><span class="caption mono">01 / DARK</span><img class="graphic hero" data-asset="hero" data-mode="dark" alt="Dark Spectrum profile design."></div><div><span class="caption mono">02 / LIGHT</span><img class="graphic hero" data-asset="hero" data-mode="light" alt="Light Spectrum profile design."></div></div>
 <noscript><p>Enable JavaScript for the local cinematic playback, or view the profile on <a href="https://github.com/muhamedaldias">GitHub</a>.</p></noscript>
 </div>
@@ -148,11 +143,12 @@ const film=document.querySelector('#film'),theme=document.querySelector('#theme'
 const cursor=document.querySelector('.cursor'),scan=document.querySelector('.scan'),bar=document.querySelector('.pin b'),spot=document.querySelector('.spot');
 let timers=[], generation=0;
 function paint(scope=document) {
-  scope.querySelectorAll('img[data-asset]').forEach(im=>{
-    const key=im.dataset.asset+'-'+(im.dataset.mode||root.dataset.theme);
+  scope.querySelectorAll('img[data-asset],source[data-asset]').forEach(el=>{
+    const key=el.dataset.asset+'-'+(el.dataset.mode||root.dataset.theme);
     const next=URL.createObjectURL(new Blob([ART[key]],{type:'image/svg+xml'}));
-    const prev=im.dataset.objectUrl;
-    im.dataset.objectUrl=next; im.src=next;
+    const prev=el.dataset.objectUrl;
+    el.dataset.objectUrl=next;
+    if (el.tagName==='SOURCE') el.srcset=next; else el.src=next;
     if(prev) URL.revokeObjectURL(prev);
   });
 }
