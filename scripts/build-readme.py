@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 from hashlib import sha256
-from html import escape
+from html import escape, unescape
 import re
 from pathlib import Path
 
@@ -20,6 +20,7 @@ from signal_theme import write_asset
 
 ROOT = Path(__file__).resolve().parents[1]
 SQUARES = ROOT / "assets" / "squares"
+PLATES = ROOT / "assets" / "plates"
 CFG = load_config()
 PROFILE = CFG["profile"]
 LIVE_BRANCH = "refs/heads/main"
@@ -39,8 +40,12 @@ def asset_path(name, theme):
     return SQUARES / f"{name}-{theme}.svg"
 
 
+def plate_path(plate):
+    return PLATES / plate["file"]
+
+
 def static_digest():
-    """sha256 over every static SVG (name, bytes) the README embeds; activity is excluded."""
+    """sha256 over every static SVG (name, bytes) and plate JPEG the README embeds; live activity is excluded."""
     h = sha256()
     for name in sorted(static_asset_names()):
         for theme in ("dark", "light"):
@@ -48,6 +53,11 @@ def static_digest():
             if not path.exists():
                 raise ConfigError(f"missing static asset: {path.name} (run the generators first)")
             h.update(f"{name}-{theme}.svg:{sha256(path.read_bytes()).hexdigest()}\n".encode("ascii"))
+    for plate in CFG["plates"]:
+        path = plate_path(plate)
+        if not path.exists():
+            raise ConfigError(f"missing plate image: {path.name}")
+        h.update(f"{plate['file']}:{sha256(path.read_bytes()).hexdigest()}\n".encode("ascii"))
     return h.hexdigest()
 
 
@@ -61,19 +71,40 @@ def desc_of(name):
         raise ConfigError(f"{name} SVGs are missing a <desc>")
     if found.group(1) != found_light.group(1):
         raise ConfigError(f"{name} dark and light descriptions differ")
-    return " ".join(found.group(1).split())
+    # <desc> is XML-escaped in the SVG; decode once so callers escape exactly once for HTML/Markdown.
+    return " ".join(unescape(found.group(1)).split())
 
 
 def build_readme(pin=None):
     if pin is not None and not SHA_RE.fullmatch(pin):
         raise ConfigError("--pin must be a full 40-character lowercase commit SHA")
     raw_base = PROFILE["raw_base"].rstrip("/")
-    static_prefix = f"{raw_base}/{pin or LIVE_BRANCH}/assets/squares/"
+    pin_ref = pin or LIVE_BRANCH
+    static_prefix = f"{raw_base}/{pin_ref}/assets/squares/"
     live_prefix = f"{raw_base}/{LIVE_BRANCH}/assets/squares/"
+    plate_prefix = f"{raw_base}/{pin_ref}/assets/plates/"
 
     def url(asset, theme):
         prefix = live_prefix if asset.startswith("activity") else static_prefix
         return f"{prefix}{asset}-{theme}.svg"
+
+    def plate_cell(plate):
+        img = (
+            f'[<img src="{plate_prefix}{escape(plate["file"], quote=True)}" width="432" '
+            f'alt="{escape(plate["alt"], quote=True)}">]({plate["url"]})'
+        )
+        title = f'**{plate["no"]} · [{escape(plate["tag"])}]({plate["url"]})**'
+        caption = f'<sub>{escape(plate["caption"])}</sub>'
+        return f"{img}<br><br>{title}<br>{caption}"
+
+    def plates_table():
+        lines = ["|  |  |", "| :---: | :---: |"]
+        plates = CFG["plates"]
+        for i in range(0, len(plates), 2):
+            cells = [plate_cell(plate) for plate in plates[i:i + 2]]
+            cells += [""] * (2 - len(cells))
+            lines.append(f"| {cells[0]} | {cells[1]} |")
+        return "\n".join(lines)
 
     def picture(name, width, alt, compact=None):
         theme_sources = []
@@ -105,6 +136,7 @@ def build_readme(pin=None):
             f"- **[{project['name']}]({project['url']})** — `{project['tag_en']}` · {project['desc_en']}"
         )
     blocks.append("\n".join(project_lines))
+    blocks.append(plates_table())
     blocks.append(picture("footer", 900, desc_of("footer")))
     blocks.append(" · ".join(f"[{link['label']}]({link['href']})" for link in CFG["links"]))
     return "\n\n".join(blocks) + "\n"
@@ -121,7 +153,9 @@ def main():
         parser.error("--pin must be a full 40-character lowercase commit SHA")
     if args.check and pin is None:
         current = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
-        found = set(re.findall(rf"raw\.githubusercontent\.com/{re.escape(PROFILE['repo'])}/([0-9a-f]{{40}})/assets/squares/", current))
+        found = set(re.findall(
+            rf"raw\.githubusercontent\.com/{re.escape(PROFILE['repo'])}/([0-9a-f]{{40}})/assets/(?:squares|plates)/", current
+        ))
         if len(found) > 1:
             raise SystemExit(f"README.md pins more than one commit: {sorted(found)}")
         pin = found.pop() if found else None

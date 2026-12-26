@@ -21,7 +21,7 @@ from signal_theme import (
     text,
     write_asset,
 )
-from tech_icons import ICONS, STACK
+from tech_icons import BRAND, ICONS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "squares"
@@ -130,54 +130,128 @@ def about(c, theme, compact):
     return document(w, h, title, desc, c, defs, inner, css=css, base_css="", rx=16, intrinsic=True)
 
 
+LAYER_NAMES = {"languages": "LANGUAGES", "frameworks": "FRAMEWORKS", "tools": "TOOLS", "cloud": "CLOUD"}
+USAGE_WORD = {"daily": "daily", "building": "building now", "learning": "learning now"}
+USAGE_COLOR = {"daily": "mint", "building": "violet", "learning": "pink"}
+USAGE_LEVEL = {"daily": 3, "building": 2, "learning": 1}
+
+
+def stack_row(c, theme, x, y, w, slug, usage, i, compact):
+    """One tool inside a spectral layer: brand tile, name, honest usage word and a 3-bar meter."""
+    label, dark, light = BRAND[slug]
+    brand = dark if theme == "dark" else light
+    ucol = c[USAGE_COLOR[usage]]
+    level = USAGE_LEVEL[usage]
+    if compact:
+        row_h, tile, size, tx, ty = 27, 18, 14, x + 10, y + 4.5
+        nx, ny, us, udot, utx, uty = x + 33, y + 11.4, 7.1, y + 15.4, x + 38.5, y + 18.6
+        bar_w, bar_gap, heights, bottom, edge = 2.4, 2, (5, 7.5, 10), y + 18.5, x + w - 12
+        plate_x, plate_w, plate_rx = x + 6, w - 12, 8
+    else:
+        row_h, tile, size, tx, ty = 30, 22, 16, x + 13, y + 4
+        nx, ny, us, udot, utx, uty = x + 42, y + 13.2, 7.8, y + 18.2, x + 48.5, y + 21.6
+        bar_w, bar_gap, heights, bottom, edge = 2.8, 2, (6, 9.5, 13), y + 21, x + w - 15
+        plate_x, plate_w, plate_rx = x + 8, w - 16, 9
+    scale = size / 24
+    ix, iy = round(tx + (tile - size) / 2, 2), round(ty + (tile - size) / 2, 2)
+    out = f'<g class="tool" style="--i:{i}">'
+    out += rect(plate_x, y, plate_w, row_h, c["plate2"], plate_rx,
+                f'fill-opacity=".6" stroke="{c["line"]}" stroke-opacity=".75" stroke-width=".8"')
+    out += rect(tx, ty, tile, tile, brand, 5 if compact else 6,
+                f'fill-opacity=".14" stroke="{brand}" stroke-opacity=".28" stroke-width=".8"')
+    out += (
+        f'<g transform="translate({ix} {iy}) scale({scale:.4f})">'
+        f'<g class="icon" style="--i:{i}"><path d="{ICONS[slug]}" fill="{brand}"/></g></g>'
+    )
+    out += text(nx, ny, label, 10.2 if compact else 11.4, c["fg"], weight=700, spacing=.1)
+    out += rect(utx - 6.4, udot, 3.2, 3.2, ucol, 1)
+    out += text(utx, uty, USAGE_WORD[usage], us, c["muted"], weight=700, spacing=.4 if compact else .55, family=MONO)
+    meter_x = round(edge - (3 * bar_w + 2 * bar_gap), 1)
+    for k, bh in enumerate(heights):
+        bx = round(meter_x + k * (bar_w + bar_gap), 1)
+        by = round(bottom - bh, 1)
+        fill, op = (ucol, ".95") if k < level else (c["line2"], ".42")
+        out += rect(bx, by, bar_w, bh, fill, 1.2, f'fill-opacity="{op}"')
+    return out + "</g>"
+
+
+def _layer_head(c, x, top, w, li, layer, accent, compact):
+    """Layer header: micro index, layer name, tool count and an accent rule fading to the right."""
+    items = next(entry["items"] for entry in CFG["stack"]["layers"] if entry["id"] == layer)
+    count = f"{len(items):02d}"
+    if compact:
+        out = rect(x + 10, top + 11.6, 3.6, 3.6, accent, 1)
+        out += text(x + 17.5, top + 15.4, LAYER_NAMES[layer], 10.4, c["fg"], weight=800, spacing=1.15, family=MONO)
+        out += text(x + w - 10, top + 15.4, count, 9.8, accent, weight=800, anchor="end", family=MONO)
+        return out, top + 21
+    out = text(x + 14, top + 22, f"LAYER {li + 1:02d}", 8.4, c["dim"], weight=700, spacing=1.2, family=MONO)
+    out += text(x + 14, top + 41, LAYER_NAMES[layer], 13.8, c["fg"], weight=800, spacing=1.4)
+    out += text(x + w - 14, top + 41, count, 15, accent, weight=800, anchor="end", family=MONO)
+    return out, top + 50
+
+
 def stack(c, theme, compact):
-    w, h = (392, 155) if compact else (900, 104)
+    w, h = (392, 306) if compact else (900, 260)
     sec = section_cfg(CFG, "stack")
+    layers = CFG["stack"]["layers"]
+    accents = [c["grad"][i] for i in range(len(layers))]
     defs = ""
     body = ""
-    cols = 4 if compact else 8
-    rows = 2 if compact else 1
-    left, right = 18, 18
-    gap = 7 if compact else 8
-    tile_w = round((w - left - right - (cols - 1) * gap) / cols, 2)
-    tile_h = 58 if compact else 72
-    top = 16
-    body += '<g class="tiles">'
-    for i, (name, slug, dark, light) in enumerate(STACK):
-        brand = dark if theme == "dark" else light
-        tx = round(left + (i % cols) * (tile_w + gap), 2)
-        ty = top + (i // cols) * (tile_h + gap)
-        size = 24 if compact else 28
-        scale = size / 24
-        ix = round(tx + (tile_w - size) / 2, 2)
-        iy = ty + (7 if compact else 10)
-        label_y = round(ty + (47 if compact else 58), 1)
-        body += (
-            f'<g class="tile" style="--i:{i}">'
-            + rect(tx, ty, tile_w, tile_h, c["plate"], 12, f'fill-opacity=".88" stroke="{c["line"]}" stroke-width="1"')
-            + f'<rect x="{round(tx + .75, 2)}" y="{ty + .75}" width="{round(tile_w - 1.5, 2)}" height="{tile_h - 1.5}" rx="11.25" '
-              f'fill="none" stroke="{brand}" stroke-opacity=".38" stroke-width="1.2"/>'
-            + f'<circle class="tileGlow" cx="{round(tx + tile_w / 2, 2)}" cy="{round(iy + size / 2, 2)}" '
-              f'r="{20 if compact else 25}" fill="{brand}" fill-opacity=".20" opacity=".6" style="--i:{i}"/>'
-            + f'<g transform="translate({ix} {iy}) scale({scale:.4f})">'
-              f'<g class="icon" style="--i:{i}"><path d="{ICONS[slug]}" fill="{brand}"/></g></g>'
-            + text(round(tx + tile_w / 2, 2), label_y, name, 11.2 if compact else 12.2, c["fg"],
-                   weight=700, anchor="middle", spacing=.2)
-            + "</g>"
+    desc_layers = [
+        f"{LAYER_NAMES[entry['id']].title()}: "
+        + ", ".join(f"{BRAND[it['slug']][0]} ({USAGE_WORD[it['usage']]})" for it in entry["items"])
+        for entry in layers
+    ]
+
+    def layer_rule(x, cw, li):
+        nonlocal defs
+        accent = accents[li]
+        defs += lin(
+            f"layerRule{li}", x + 12, 0, x + cw - 12, 0,
+            [("0", accent, ".75"), (".6", accent, ".26"), ("1", accent, "0")],
         )
-    body += "</g>"
+
+    def build_card(x, top, cw, ch, group, compact_card):
+        nonlocal body
+        body += rect(x, top, cw, ch, c["plate"], 14, f'fill-opacity=".86" stroke="{c["line"]}" stroke-width="1"')
+        first, last = group[0], group[-1]
+        for li in group:
+            layer_rule(x, cw, li)
+        if not compact_card:  # ghost layer number fills the space under short layers
+            body += text(x + cw - 8, top + ch - 9, f"{first + 1:02d}", 62, accents[first], weight=800,
+                         anchor="end", spacing=-1.5, family=MONO, extra='fill-opacity=".08"')
+        body += rect(round(x + 14, 1), top, round(cw - 28, 1), 2.6, accents[first], 1.3)
+        cur, idx = top + 6, 0
+        for li in group:
+            entry = layers[li]
+            head, rule_y = _layer_head(c, x, cur, cw, li, entry["id"], accents[li], compact_card)
+            body += head
+            rows_start = rule_y + (6 if compact_card else 8)
+            step = 29 if compact_card else 33
+            for j, item in enumerate(entry["items"]):
+                body += stack_row(c, theme, x, rows_start + j * step, cw, item["slug"], item["usage"], idx, compact_card)
+                idx += 1
+            rows_end = rows_start + (len(entry["items"]) - 1) * step + (27 if compact_card else 30)
+            cur = rows_end + 8
+        return body
+
+    if compact:
+        build_card(14, 12, 178, 282, [0, 1], True)
+        build_card(200, 12, 178, 282, [2, 3], True)
+    else:
+        for li in range(len(layers)):
+            build_card(round(18 + li * 218.5, 2), 14, 208.5, 232, [li], False)
+
     defs, glare = card_chrome(c, defs, w, h)
     body += glare
     css = (
         ".icon{animation:bob 6.4s ease-in-out infinite;animation-delay:calc(var(--i)*.42s)}"
         "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}"
-        ".tileGlow{animation:tileGlow 6.8s ease-in-out infinite;animation-delay:calc(var(--i)*.42s)}"
-        "@keyframes tileGlow{0%,100%{opacity:.4}50%{opacity:1}}"
         + CARD_CSS
-        + "@media(prefers-reduced-motion:reduce){.icon,.tileGlow{animation:none}.tileGlow{opacity:1}}"
+        + "@media(prefers-reduced-motion:reduce){.icon{animation:none}}"
     )
     title = f"{sec['ar']} · stack · ls ~/stack"
-    desc = "Stack: " + ", ".join(name for name, *_ in STACK) + " — real brand marks with per-theme contrast colours."
+    desc = "Stack in four spectral layers. " + "; ".join(desc_layers) + ". Real brand marks from Simple Icons, with per-theme colours."
     inner = f'<g clip-path="url(#cardClip)">{body}</g>'
     return document(w, h, title, desc, c, defs, inner, css=css, base_css="", rx=16, intrinsic=True)
 
