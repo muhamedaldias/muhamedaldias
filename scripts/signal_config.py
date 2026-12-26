@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from pathlib import Path
+
+from tech_icons import BRAND, USAGE
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config.json"
 SECTION_IDS = ("about", "stack", "activity", "projects")
+LAYER_IDS = ("languages", "frameworks", "tools", "cloud")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+PLATE_FILE_RE = re.compile(r"^plate-\d{2}-[a-z0-9-]+\.jpg$")
 
 
 class ConfigError(ValueError):
@@ -63,6 +68,15 @@ def _section_map(cfg):
     return seen
 
 
+def stack_tools(cfg):
+    """All stack tools in layer order as (layer_id, slug, usage) triples."""
+    return [
+        (layer["id"], item["slug"], item["usage"])
+        for layer in cfg["stack"]["layers"]
+        for item in layer["items"]
+    ]
+
+
 def validate(cfg):
     """Validate structure, lengths and URL safety; raise ConfigError on problems."""
     if not isinstance(cfg, dict):
@@ -74,7 +88,7 @@ def validate(cfg):
     for key, limit in (
         ("name_en", 60), ("short_en", 40), ("name_ar", 40), ("handle", 39),
         ("repo", 80), ("raw_base", 120), ("brand", 40), ("ident", 30),
-        ("build", 30), ("since", 30), ("kicker", 100), ("wordmark", 20),
+        ("build", 30), ("since", 30), ("kicker", 100), ("wordmark", 20), ("caption", 40),
     ):
         _text(profile, key, "profile", max_len=limit)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", profile["repo"]):
@@ -93,6 +107,10 @@ def validate(cfg):
         raise ConfigError("tagline.en + motto.en is too long to share the hero line (limit 84 chars)")
     if len(cfg["tagline"]["ar"]) + len(cfg["motto"]["ar"]) > 78:
         raise ConfigError("tagline.ar + motto.ar is too long to share the hero line (limit 78 chars)")
+
+    personal = cfg.get("personal")
+    for key, limit in (("en", 56), ("ar", 52)):
+        _text(personal, key, "personal", max_len=limit)
 
     now = cfg.get("now")
     for key, limit in (("label_en", 12), ("label_ar", 12), ("en", 60), ("ar", 60), ("repo", 24)):
@@ -144,7 +162,67 @@ def validate(cfg):
         _text(sec, "ar", where, max_len=18)
         _text(sec, "en", where, max_len=16)
         _text(sec, "command", where, max_len=36)
-        _text(sec, "meta", where, max_len=20)
+        _text(sec, "meta", where, max_len=24)
+
+    stack = cfg.get("stack")
+    layers = stack.get("layers") if isinstance(stack, dict) else None
+    if not isinstance(layers, list) or len(layers) != len(LAYER_IDS):
+        raise ConfigError(f"stack.layers must contain exactly {len(LAYER_IDS)} layers: {', '.join(LAYER_IDS)}")
+    seen_slugs = set()
+    layer_ids = []
+    for i, layer in enumerate(layers):
+        where = f"stack.layers[{i}]"
+        if not isinstance(layer, dict):
+            raise ConfigError(f"{where} must be an object")
+        layer_id = _text(layer, "id", where, max_len=16)
+        if layer_id not in LAYER_IDS:
+            raise ConfigError(f"{where}.id must be one of: {', '.join(LAYER_IDS)}")
+        layer_ids.append(layer_id)
+        items = layer.get("items")
+        if not isinstance(items, list) or not 1 <= len(items) <= 6:
+            raise ConfigError(f"{where}.items must contain 1 to 6 tools")
+        for j, item in enumerate(items):
+            iw = f"{where}.items[{j}]"
+            if not isinstance(item, dict):
+                raise ConfigError(f"{iw} must be an object")
+            slug = _text(item, "slug", iw, max_len=24)
+            if slug not in BRAND:
+                raise ConfigError(f"{iw}.slug is not a known Simple Icons brand: {slug}")
+            if slug in seen_slugs:
+                raise ConfigError(f"duplicate stack slug: {slug}")
+            seen_slugs.add(slug)
+            usage = _text(item, "usage", iw, max_len=12)
+            if usage not in USAGE:
+                raise ConfigError(f"{iw}.usage must be one of: {', '.join(USAGE)}")
+    if tuple(layer_ids) != LAYER_IDS:
+        raise ConfigError(f"stack.layers must be ordered: {', '.join(LAYER_IDS)}")
+
+    activity = cfg.get("activity")
+    milestones = activity.get("milestones") if isinstance(activity, dict) else None
+    if not isinstance(milestones, list) or not 1 <= len(milestones) <= 10:
+        raise ConfigError("activity.milestones must contain 1 to 10 entries")
+    seen_no, seen_dates = set(), set()
+    for i, milestone in enumerate(milestones):
+        where = f"activity.milestones[{i}]"
+        if not isinstance(milestone, dict):
+            raise ConfigError(f"{where} must be an object")
+        no = _text(milestone, "no", where, max_len=2)
+        if not re.fullmatch(r"\d{2}", no):
+            raise ConfigError(f"{where}.no must be two digits")
+        if no in seen_no:
+            raise ConfigError(f"duplicate milestone number: {no}")
+        seen_no.add(no)
+        when = _text(milestone, "date", where, max_len=10)
+        if not DATE_RE.fullmatch(when):
+            raise ConfigError(f"{where}.date must be YYYY-MM-DD")
+        try:
+            date.fromisoformat(when)
+        except ValueError as exc:
+            raise ConfigError(f"{where}.date is not a calendar date") from exc
+        if when in seen_dates:
+            raise ConfigError(f"duplicate milestone date: {when}")
+        seen_dates.add(when)
+        _text(milestone, "label", where, max_len=20)
 
     projects = cfg.get("projects")
     if not isinstance(projects, list) or not 1 <= len(projects) <= 6:
@@ -158,6 +236,41 @@ def validate(cfg):
         _text(project, "desc_en", where, max_len=140)
         _url(project, "url", where)
         if not project["url"].startswith("https://github.com/"):
+            raise ConfigError(f"{where}.url must be a github.com URL")
+
+    plates = cfg.get("plates")
+    if not isinstance(plates, list) or not 1 <= len(plates) <= 6:
+        raise ConfigError("plates must contain 1 to 6 entries")
+    seen_files, seen_plate_no = set(), set()
+    for i, plate in enumerate(plates):
+        where = f"plates[{i}]"
+        if not isinstance(plate, dict):
+            raise ConfigError(f"{where} must be an object")
+        no = _text(plate, "no", where, max_len=2)
+        if not re.fullmatch(r"\d{2}", no):
+            raise ConfigError(f"{where}.no must be two digits")
+        if no in seen_plate_no:
+            raise ConfigError(f"duplicate plate number: {no}")
+        seen_plate_no.add(no)
+        file = _text(plate, "file", where, max_len=64)
+        if not PLATE_FILE_RE.fullmatch(file):
+            raise ConfigError(f"{where}.file must look like plate-01-name.jpg")
+        if not file.startswith(f"plate-{no}-"):
+            raise ConfigError(f"{where}.file must start with plate-{no}-")
+        if file in seen_files:
+            raise ConfigError(f"duplicate plate file: {file}")
+        seen_files.add(file)
+        _text(plate, "tag", where, max_len=28)
+        _text(plate, "caption", where, max_len=140)
+        _text(plate, "alt", where, max_len=170)
+        for key in ("tag", "caption", "alt"):
+            bad = [ch for ch in ("|", "<", ">") if ch in plate[key]]
+            if key == "alt":
+                bad += [ch for ch in ("[", "]") if ch in plate["alt"]]
+            if bad:
+                raise ConfigError(f"{where}.{key} must not contain markdown/table characters: {' '.join(bad)}")
+        _url(plate, "url", where)
+        if not plate["url"].startswith("https://github.com/"):
             raise ConfigError(f"{where}.url must be a github.com URL")
 
     footer = cfg.get("footer")
@@ -209,4 +322,9 @@ def section(cfg, section_id):
 
 if __name__ == "__main__":
     loaded = load_config()
-    print(f"config OK: {loaded['profile']['handle']} · {len(loaded['projects'])} projects · {len(loaded['about']['log'])} about nodes")
+    tools = stack_tools(loaded)
+    print(
+        f"config OK: {loaded['profile']['handle']} · {len(loaded['projects'])} projects · "
+        f"{len(loaded['about']['log'])} about nodes · {len(loaded['activity']['milestones'])} milestones · "
+        f"{len(tools)} tools in {len(loaded['stack']['layers'])} layers · {len(loaded['plates'])} plates"
+    )

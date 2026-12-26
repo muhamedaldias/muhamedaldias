@@ -12,7 +12,12 @@
     "build": "SPECTRUM BUILD / 003",
     "since": "EST. JUN 2026",
     "kicker": "OFFLINE VISION · LANGUAGE TOOLING · ON-DEVICE",
-    "wordmark": "Muhammad"
+    "wordmark": "Muhammad",
+    "caption": "the author, mid-signal"
+  },
+  "personal": {
+    "en": "Solo builder. Arabic-first. Offline by default.",
+    "ar": "بنّاء منفرد. العربية أولًا. دون اتصال افتراضيًا."
   },
   "tagline": {
     "en": "I build offline vision tools and Arabic–English software.",
@@ -109,7 +114,7 @@
       "ar": "العدّة",
       "en": "STACK",
       "command": "ls ~/stack",
-      "meta": "08 TOOLS"
+      "meta": "04 LAYERS · 12 TOOLS"
     },
     {
       "id": "activity",
@@ -128,6 +133,53 @@
       "meta": "04 SELECTED"
     }
   ],
+  "stack": {
+    "layers": [
+      {
+        "id": "languages",
+        "items": [
+          {"slug": "python", "usage": "daily"},
+          {"slug": "typescript", "usage": "daily"},
+          {"slug": "javascript", "usage": "daily"},
+          {"slug": "dotnet", "usage": "building"},
+          {"slug": "dart", "usage": "learning"}
+        ]
+      },
+      {
+        "id": "frameworks",
+        "items": [
+          {"slug": "react", "usage": "daily"},
+          {"slug": "fastapi", "usage": "daily"}
+        ]
+      },
+      {
+        "id": "tools",
+        "items": [
+          {"slug": "vite", "usage": "daily"},
+          {"slug": "jupyter", "usage": "learning"},
+          {"slug": "git", "usage": "daily"}
+        ]
+      },
+      {
+        "id": "cloud",
+        "items": [
+          {"slug": "vercel", "usage": "learning"},
+          {"slug": "githubactions", "usage": "building"}
+        ]
+      }
+    ]
+  },
+  "activity": {
+    "milestones": [
+      {"no": "01", "date": "2026-06-24", "label": "FIRST SIGNAL"},
+      {"no": "02", "date": "2026-09-21", "label": "LUMEN"},
+      {"no": "03", "date": "2026-10-30", "label": "CULTURALDNA"},
+      {"no": "04", "date": "2026-11-04", "label": "TRANSLATOR"},
+      {"no": "05", "date": "2026-11-10", "label": "ASTROHEALTH"},
+      {"no": "06", "date": "2026-12-20", "label": "UGURITIC + SIGNAL"},
+      {"no": "07", "date": "2026-12-22", "label": "ARABIC G11"}
+    ]
+  },
   "projects": [
     {
       "no": "01",
@@ -156,6 +208,40 @@
       "name": "CulturalDNA",
       "url": "https://github.com/muhamedaldias/culturaldna-matchmaker",
       "desc_en": "Inspectable taste signals and the reasoning behind brand-partnership recommendations."
+    }
+  ],
+  "plates": [
+    {
+      "file": "plate-01-arabic-compiler-g11.jpg",
+      "no": "01",
+      "tag": "ARABIC COMPILER G11",
+      "url": "https://github.com/muhamedaldias/arabic-compiler-g11",
+      "caption": "Arabic-first language tooling — the WinForms IDE for the six-stage .arb compiler, built in C# on .NET 6.",
+      "alt": "Dark screenshot of the Arabic Compiler G11 editor showing an Arabic-first code editing interface."
+    },
+    {
+      "file": "plate-02-culturaldna.jpg",
+      "no": "02",
+      "tag": "CULTURALDNA",
+      "url": "https://github.com/muhamedaldias/culturaldna-matchmaker",
+      "caption": "Cultural due diligence for brand partnerships — the landing page of a seven-agent Qloo taste-graph prototype.",
+      "alt": "CulturalDNA landing page screenshot with editorial typography and a two-brand match interface."
+    },
+    {
+      "file": "plate-03-astrohealth.jpg",
+      "no": "03",
+      "tag": "ASTROHEALTH",
+      "url": "https://github.com/muhamedaldias/AstroHealth",
+      "caption": "A bone-loss digital twin for spaceflight crews — the AstroHealth AI dashboard built on NASA open data.",
+      "alt": "AstroHealth AI dashboard screenshot with crew bone-loss charts on a light background."
+    },
+    {
+      "file": "plate-04-ugritic.jpg",
+      "no": "04",
+      "tag": "UGURITIC",
+      "url": "https://github.com/muhamedaldias/ugritic",
+      "caption": "Ugaritic cuneiform tablet — one of the photographed tablets in Ugritic's dataset for offline sign recognition.",
+      "alt": "A Ugaritic cuneiform tablet with rows of wedge-shaped signs, photographed on a muted teal surface."
     }
   ],
   "footer": {

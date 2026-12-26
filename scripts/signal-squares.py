@@ -40,7 +40,7 @@ WORDMARK = 'M259 10Q254 10 250 13Q246 16 246 26L236 636Q236 643 231.5 643Q227 64
 
 CALENDAR_URL = f"https://github.com/users/{PROFILE['handle']}/contributions"
 WINDOW = 365
-CYCLE = 12.0  # seconds for one snake pass over the contribution calendar
+CYCLE = 12.0  # seconds for one pass of the artwork animation clock
 MONTH_LABELS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
@@ -140,41 +140,94 @@ def twinkle(cells, seed, duration="12.5"):
     )
 
 
-def run(values):
-    longest = current = 0
-    for level in values:
-        current = current + 1 if level else 0
-        longest = max(current, longest)
-    return longest, current
+def streak_span(vals):
+    """Longest run of active days as (length, start_index, end_index); zeros if none."""
+    best = (0, 0, 0)
+    start = None
+    for i, v in enumerate(vals):
+        if v > 0:
+            if start is None:
+                start = i
+            if i - start + 1 > best[0]:
+                best = (i - start + 1, start, i)
+        else:
+            start = None
+    return best
 
 
-def monthly_active_days(keys, vals):
-    """The snapshot month plus four preceding calendar months, oldest first, with days in month."""
-    month = keys[-1].replace(day=1)
-    buckets = {}
-    for _ in range(5):
-        nxt = date(month.year + (month.month == 12), month.month % 12 + 1, 1)
-        buckets[(month.year, month.month)] = [0, (nxt - month).days]
-        month = (month - timedelta(days=1)).replace(day=1)
-    for day, level in zip(keys, vals):
-        k = (day.year, day.month)
-        if k in buckets and level > 0:
-            buckets[k][0] += 1
-    return [(MONTH_LABELS[m - 1], active, days) for (y, m), (active, days) in sorted(buckets.items())]
+def peak_week_span(counts, window=7):
+    """Highest-contribution 7-day window as (total, start_index, end_index); earliest wins ties."""
+    running = sum(counts[:window])
+    best = (running, 0, window - 1)
+    for i in range(1, len(counts) - window + 1):
+        running += counts[i + window - 1] - counts[i - 1]
+        if running > best[0]:
+            best = (running, i, i + window - 1)
+    return best
+
+
+def short_date(day):
+    return f"{day.day} {MONTH_LABELS[day.month - 1].upper()}"
+
+
+def long_date(day):
+    return f"{day.day} {MONTH_LABELS[day.month - 1].title()} {day.year}"
+
+
+def window_milestones(keys):
+    """Milestones whose date falls inside the 365-day window, ordered by day."""
+    index = {day.isoformat(): i for i, day in enumerate(keys)}
+    found = []
+    for item in CFG["activity"]["milestones"]:
+        idx = index.get(item["date"])
+        if idx is not None:
+            found.append({**item, "idx": idx, "day": keys[idx]})
+    return sorted(found, key=lambda m: m["idx"])
+
+
+def waveform_paths(vals, x0, x1, y_base, scale):
+    """Monotone cubic Hermite waveform through daily counts, plus its baseline-closed area."""
+    n = len(vals)
+    dx = (x1 - x0) / (n - 1)
+    xs = [x0 + i * dx for i in range(n)]
+    slopes = [vals[i + 1] - vals[i] for i in range(n - 1)]
+    tang = [0.0] * n
+    tang[0], tang[-1] = slopes[0], slopes[-1]
+    for i in range(1, n - 1):
+        a, b = slopes[i - 1], slopes[i]
+        tang[i] = 0.0 if a * b <= 0 else 2 * a * b / (a + b)
+    for i, d in enumerate(slopes):
+        if d == 0:
+            tang[i] = tang[i + 1] = 0.0
+
+    def yv(value):
+        return y_base - value * scale
+
+    parts = [f"M{x0:.1f} {yv(vals[0]):.1f}"]
+    for i in range(n - 1):
+        parts.append(
+            f"C{xs[i] + dx / 3:.1f} {yv(vals[i] + tang[i] / 3):.1f} "
+            f"{xs[i + 1] - dx / 3:.1f} {yv(vals[i + 1] - tang[i + 1] / 3):.1f} "
+            f"{xs[i + 1]:.1f} {yv(vals[i + 1]):.1f}"
+        )
+    line_d = " ".join(parts)
+    area_d = f"{line_d}L{x1:.1f} {y_base:.1f}L{x0:.1f} {y_base:.1f}Z"
+    return line_d, area_d
 
 
 # --------------------------------------------------------------------------- hero
 
 
-def hero(c, portrait_jpeg, cfg):
+def hero(c, portrait_jpeg, cfg, stats):
     W, H = 900, 348
     px, py, ps = 52, 102, 172
-    profile, tagline, motto = cfg["profile"], cfg["tagline"], cfg["motto"]
+    profile, tagline, motto, personal = cfg["profile"], cfg["tagline"], cfg["motto"], cfg["personal"]
+    keys, vals = stats["keys"], stats["vals"]
     brand_a, _, brand_b = profile["brand"].partition(" / ")
     defs = ""
     body = ""
 
-    # top bar: four-spectrum mark, wordmark label, live status dot and ident
+    # top bar: four-spectrum mark, wordmark label, kicker, live status dot and ident
     for i, col in enumerate(c["grad"]):
         body += rect(round(28 + (i % 2) * 7.3, 2), round(25 + (i // 2) * 7.3, 2), 5.2, 5.2, col, 1.5)
     defs += gradient_stops(c, "headInk", x1=141, x2=233)
@@ -182,19 +235,22 @@ def hero(c, portrait_jpeg, cfg):
         f'<text x="49" y="37.5" font-family="{MONO}" font-size="13.5" font-weight="700" letter-spacing="2.1" '
         f'fill="{c["fg"]}">{escape(brand_a)} / <tspan fill="url(#headInk)">{escape(brand_b)}</tspan></text>'
     )
+    body += text(742, 37, profile["kicker"], 10.8, c["muted"], weight=600, anchor="end", spacing=1.45, family=MONO)
     body += f'<circle cx="766" cy="33" r="3.2" fill="{c["mint"]}"/>'
     body += f'<circle class="pulse" cx="766" cy="33" r="3.2" fill="none" stroke="{c["mint"]}" stroke-width="1.3"/>'
     body += text(874, 37.5, profile["ident"], 11.5, c["muted"], weight=600, anchor="end", spacing=1.8, family=MONO)
     defs += lin("rule", 26, 0, 874, 0, [("0", c["cyan"], ".55"), (".55", c["violet"], ".28"), ("1", c["pink"], ".08")])
     body += rect(26, 57, 848, 1, "url(#rule)")
 
-    # kicker row
+    # row 1: the personal line in English and Arabic, with the establishment date
     defs += gradient_stops(c, "markGrad")
-    body += rect(262, 118, 8, 8, "url(#markGrad)", 2)
-    body += text(278, 128, profile["kicker"], 11.5, c["muted"], weight=600, spacing=1.6, family=MONO)
-    body += text(874, 128, profile["since"], 11, c["dim"], weight=600, anchor="end", spacing=1.4, family=MONO)
+    body += rect(262, 115, 8, 8, "url(#markGrad)", 2)
+    body += text(278, 125, personal["en"], 15.4, c["fg"], weight=600)
+    body += arabic(278, 144, personal["ar"], 13.4, c["muted"], weight=500, anchor="end")
+    body += text(874, 125, profile["since"], 11, c["dim"], weight=600, anchor="end", spacing=1.4, family=MONO)
 
-    # portrait: aurora halo, glass card, twinkling tile mask, tinted scan beam and corner brackets
+    # portrait: aurora halo, glass card, twinkling tile mask, active-day spectrum tiles,
+    # tinted wash, vignette, drifting scan beam and corner brackets
     defs += radial("faceAura", px + ps / 2, py + ps / 2, 150, c["cyan"], ".30" if c is THEMES["dark"] else ".16")
     body += f'<circle cx="{px + ps / 2}" cy="{py + ps / 2}" r="150" fill="url(#faceAura)"/>'
     defs += f'<clipPath id="faceClip"><rect x="{px}" y="{py}" width="{ps}" height="{ps}" rx="26"/></clipPath>'
@@ -246,6 +302,27 @@ def hero(c, portrait_jpeg, cfg):
         f'preserveAspectRatio="xMidYMid slice" filter="url(#faceTone)" '
         f'xlink:href="data:image/jpeg;base64,{portrait_jpeg}"/></g>'
     )
+
+    # every active day lights one cell of the 20x20 portrait grid (365 days, row-major, local time)
+    tile = round(step - 2.2, 2)
+    ramp = (None, 0.22, 0.48, 0.74, 1.0)
+    lit = []
+    for i, v in enumerate(vals):
+        if v > 0:
+            row, col = divmod(i, 20)
+            tx, ty = round(px + col * step + 1.1, 2), round(py + row * step + 1.1, 2)
+            lit.append(
+                f'<rect class="lit" x="{tx}" y="{ty}" width="{tile}" height="{tile}" rx="1.7" '
+                f'fill="{lerp_stops(c["grad"], ramp[v])}" stroke="{c["bg0"]}" stroke-opacity=".55" stroke-width=".7" '
+                f'style="--i:{i}"/>'
+            )
+    today_row, today_col = divmod(len(vals) - 1, 20)
+    nx, ny = round(px + today_col * step - .4, 2), round(py + today_row * step - .4, 2)
+    body += (
+        f'<g class="days">{"".join(lit)}'
+        f'<rect class="nowTile" x="{nx}" y="{ny}" width="{round(step + .8, 2)}" height="{round(step + .8, 2)}" rx="2.4" '
+        f'fill="none" stroke="{c["mint"]}" stroke-width="1.1"/></g>'
+    )
     body += f'<rect x="{px}" y="{py}" width="{ps}" height="{ps}" fill="url(#faceWash)"/>'
     body += f'<rect x="{px}" y="{py}" width="{ps}" height="{ps}" fill="url(#faceVig)"/>'
     body += f'<rect class="scanbar" x="{px}" y="{py}" width="{ps}" height="20" fill="url(#scanBeam)"/>'
@@ -283,25 +360,37 @@ def hero(c, portrait_jpeg, cfg):
         f'<path fill="url(#nameInk)" transform="matrix(0.127 0 0 -0.127 262 250)" d="{WORDMARK}"/></g>'
     )
 
-    # bottom rule + bilingual tagline, motto and Arabic name caption
+    # data readout under the wordmark: the snapshot numbers the portrait and the activity board share
+    active, total_days = stats["active"], len(keys)
+    body += (
+        f'<text x="262" y="272" font-family="{MONO}" font-size="9.4" font-weight="600" letter-spacing=".9" fill="{c["muted"]}">'
+        f'<tspan fill="{c["fg"]}" font-weight="800">{active}</tspan> / {total_days} DAYS ACTIVE '
+        f'<tspan fill="{c["dim"]}">·</tspan> <tspan fill="{c["fg"]}" font-weight="800">{stats["contributions"]:,}</tspan> CONTRIBUTIONS '
+        f'<tspan fill="{c["dim"]}">·</tspan> <tspan fill="{c["fg"]}" font-weight="800">{stats["longest"]}</tspan> DAYS LONGEST STREAK</text>'
+    )
+    body += text(874, 272, f"SNAPSHOT {keys[-1]:%d %b %Y}".upper(), 9.4, c["dim"], weight=700, anchor="end", spacing=1.1, family=MONO)
+
+    # bottom rule + bilingual tagline, motto and the marginalia under the portrait
     defs += lin("rule2", 262, 0, 874, 0, [("0", c["cyan"], ".6"), (".45", c["violet"], ".35"), ("1", c["pink"], ".06")])
-    body += rect(262, 268, 612, 1, "url(#rule2)")
+    body += rect(262, 282, 612, 1, "url(#rule2)")
     defs += gradient_stops(c, "mottoInk", x1=690, x2=874)
-    defs += gradient_stops(c, "nameArInk", x1=52, x2=236)
-    body += text(262, 292, tagline["en"], 14.6, c["fg"], weight=500)
-    body += text(874, 292, motto["en"], 14.6, "url(#mottoInk)", weight=800, anchor="end")
-    body += arabic(262, 316, tagline["ar"], 16.2, c["muted"], weight=500, anchor="end")
-    body += arabic(874, 316, motto["ar"], 16.6, "url(#mottoInk)", weight=700, anchor="start")
-    body += arabic(52, 302, profile["name_ar"], 21.5, "url(#nameArInk)", weight=700, anchor="end")
-    body += text(52, 320, profile["name_en"].upper(), 8.5, c["dim"], weight=700, spacing=1.15, family=MONO)
+    defs += gradient_stops(c, "nameArInk", x1=52, x2=150)
+    body += text(262, 303, tagline["en"], 14.6, c["fg"], weight=500)
+    body += text(874, 303, motto["en"], 14.6, "url(#mottoInk)", weight=800, anchor="end")
+    body += arabic(262, 326, tagline["ar"], 16.2, c["muted"], weight=500, anchor="end")
+    body += arabic(874, 326, motto["ar"], 16.6, "url(#mottoInk)", weight=700, anchor="start")
+    body += arabic(52, 300, profile["name_ar"], 21.5, "url(#nameArInk)", weight=700, anchor="end")
+    body += text(52, 318, profile["caption"], 10.8, c["muted"], family="Georgia,'Times New Roman',serif",
+                 extra='font-style="italic"')
+    body += text(52, 335, profile["name_en"].upper(), 8.2, c["dim"], weight=700, spacing=1.1, family=MONO)
 
     # drifting pixels in the negative space
     floats = [
         (240, 92, 4, c["cyan"], 3, -18, 6.2, 0),
         (848, 74, 4, c["pink"], -3, -16, 7.1, -2.1),
         (238, 180, 3, c["blue"], 2.5, -14, 6.6, -1.2),
-        (240, 330, 3, c["violet"], 3, -16, 7.4, -3.6),
-        (700, 336, 3, c["cyan"], -2.5, -12, 8.0, -5.5),
+        (240, 336, 3, c["violet"], 3, -16, 7.4, -3.6),
+        (700, 338, 3, c["cyan"], -2.5, -12, 8.0, -5.5),
         (742, 100, 3, c["cyan"], -2.5, -12, 8.0, -5.5),
     ]
     for x, y, size, col, dx, dy, dur, delay in floats:
@@ -313,85 +402,86 @@ def hero(c, portrait_jpeg, cfg):
     css = (
         ".scanbar{animation:scan 6.8s cubic-bezier(.45,.05,.35,1) infinite}"
         "@keyframes scan{0%,6%{transform:translateY(0);opacity:0}10%{opacity:1}52%{opacity:.7}62%,100%{transform:translateY(172px);opacity:0}}"
-        ".blink{animation:blink 3.4s ease-in-out infinite}"
-        "@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}"
         ".pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}"
         "@keyframes pulse{0%{opacity:.95;transform:scale(1)}70%{opacity:.2;transform:scale(2.6)}100%{opacity:0;transform:scale(2.6)}}"
         ".float{opacity:0;animation:drift var(--dur,6s) linear var(--delay,0s) infinite}"
         "@keyframes drift{0%{opacity:0;transform:translate(0,0)}12%{opacity:.85}70%{opacity:.45}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,-18px))}}"
         ".arm{animation:arm 6.8s ease-in-out infinite}"
         "@keyframes arm{0%,100%{opacity:.5}50%{opacity:.95}}"
-        "@media(prefers-reduced-motion:reduce){.scanbar{animation:none;opacity:0}.float{animation:none;opacity:0}.blink,.pulse,.arm{animation:none;opacity:.85}}"
+        ".lit{animation:lit 5.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.41s)}"
+        "@keyframes lit{0%,100%{opacity:.66}50%{opacity:1}}"
+        ".nowTile{animation:nowRing 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}"
+        "@keyframes nowRing{0%{transform:scale(1);opacity:.95}70%{transform:scale(1.5);opacity:.15}100%{transform:scale(1.5);opacity:0}}"
+        "@media(prefers-reduced-motion:reduce){.scanbar{animation:none;opacity:0}.float{animation:none;opacity:0}"
+        ".pulse,.arm{animation:none;opacity:.85}.lit{animation:none;opacity:.94}.nowTile{animation:none;opacity:.9}}"
     )
     title = f"{profile['name_en']} · {profile['name_ar']} — {profile['brand']}"
     desc = (
-        "An aurora-toned portrait of Muhammad Faisal revealed through twinkling tiles and swept by a light scan, "
-        "beside the italic gradient wordmark Muhammad. Bilingual tagline: "
-        f"{tagline['en']} / {tagline['ar']} Motto: {motto['en']} / {motto['ar']} "
-        "His Arabic name is lettered beneath the portrait."
+        f"An aurora-toned portrait of {profile['name_en']} revealed through twinkling tiles, with {active} of its 400 tiles "
+        f"lit in spectrum colours to mark {active} active days and a mint ring on today. Beside it, the italic gradient wordmark "
+        f"{profile['wordmark']}. Personal line: {personal['en']} / {personal['ar']} "
+        f"Readout: {active} / {total_days} days active, {stats['contributions']:,} contributions, {stats['longest']} days longest streak, "
+        f"snapshot {long_date(keys[-1])}. Bilingual tagline: {tagline['en']} / {tagline['ar']} "
+        f"Motto: {motto['en']} / {motto['ar']} Beneath the portrait: {profile['name_ar']}, the caption \u201c{profile['caption']}\u201d "
+        f"and the name {profile['name_en']}."
     )
     return document(W, H, title, desc, c, defs, body, css=css, rx=20)
 
 
-# --------------------------------------------------------------------------- activity + snake
+# --------------------------------------------------------------------------- activity + waveform
 
 
-def snake_route(keys, vals):
-    """Orthogonal route that visits every active calendar cell column by column."""
-    first = keys[0] - timedelta(days=(keys[0].weekday() + 1) % 7)
-    active = {}
-    for i, (day, v) in enumerate(zip(keys, vals)):
-        if v > 0:
-            col, row = divmod((day - first).days, 7)
-            active.setdefault(col, {})[row] = i
-    acols = sorted(active)
-    start_col = max(0, acols[0] - 3)
-    last_col = acols[-1]
-    rows0 = sorted(active[acols[0]])
-    lo0, hi0 = rows0[0], rows0[-1]
-    r = min(range(lo0, hi0 + 1), key=lambda z: (abs(z - 3), z))
-    route = [(start_col, r)]
+def guide_step(top):
+    """Nice round step between horizontal count guides for a given daily maximum."""
+    for step in (5, 10, 20, 25, 50, 100, 200, 250, 500, 1000):
+        if top / step <= 6:
+            return step
+    return 1000
 
-    def sweep(c, r, rows):
-        lo, hi = rows[0], rows[-1]
-        if r > hi:
-            first_ext, second_ext = hi, lo
-        elif r < lo:
-            first_ext, second_ext = lo, hi
-        elif (r - lo) <= (hi - r):
-            first_ext, second_ext = lo, hi
-        else:
-            first_ext, second_ext = hi, lo
-        for target in (first_ext, second_ext):
-            step = 1 if target > r else -1
-            while r != target:
-                r += step
-                route.append((c, r))
-        return r
 
-    for c in range(start_col, last_col + 1):
-        if c > start_col:
-            route.append((c, r))
-        if c in active:
-            r = sweep(c, r, sorted(active[c]))
-    # leave the calendar to the right so the last lit square is eaten before the loop fades out
-    for _ in range(5):
-        route.append((route[-1][0] + 1, r))
-    return route, first
+def mono_w(value, size, spacing=0.0):
+    """Approximate advance width of a monospace run, used only to place legend items."""
+    return len(value) * (size * 0.6 + spacing)
+
+
+def place_milestones(points, x_lo, x_hi, y_min, y_base, r=7.2):
+    """Seat numbered milestone chips above their data points without overlaps.
+
+    Candidates are tried in order (above the point, on it, higher tiers, sideways) and a chip
+    is accepted only when it clears every chip already seated and stays inside the plot.
+    """
+    candidates = ((0, -15), (0, 0), (0, -32), (-16, -8), (-17, -17), (0, -47), (-30, -6), (-31, -20), (15, -17), (-17, 8))
+    placed = []
+    for item, px, py in points:
+        chosen = None
+        for ox, oy in candidates:
+            cx, cy = px + ox, py + oy
+            if not (x_lo + r <= cx <= x_hi - r and y_min + r <= cy <= y_base - r):
+                continue
+            if all((cx - qx) ** 2 + (cy - qy) ** 2 >= (2 * r + 2.2) ** 2 for qx, qy in placed):
+                chosen = (cx, cy)
+                break
+        if chosen is None:
+            chosen = (px, py)
+        placed.append(chosen)
+        yield item, px, py, chosen[0], chosen[1]
 
 
 def board(c, keys, vals, counts):
-    W, H = 900, 544
+    W, H = 900, 504
     defs = ""
     body = ""
     total = len(keys)
     active = sum(v > 0 for v in vals)
     contributions = sum(counts)
-    longest, current = run(vals)
-    monthly = monthly_active_days(keys, vals)
-    first = keys[0] - timedelta(days=(keys[0].weekday() + 1) % 7)
+    longest, streak_s, streak_e = streak_span(vals)
+    peak_total, peak_s, peak_e = peak_week_span(counts)
+    max_count = max(counts) if counts else 0
+    max_idx = counts.index(max_count) if counts else 0
+    first_active = next((i for i, v in enumerate(vals) if v > 0), None)
+    act = section_cfg(CFG, "activity")
 
-    # shared paint: spectrum gradient across the board, gradient type fill, glass sheen
+    # shared paint: spectrum inks, panel sheen and rules
     defs += gradient_stops(c, "numGrad", x1=22, x2=878)
     defs += gradient_stops(c, "markGrad")
     defs += (
@@ -401,15 +491,8 @@ def board(c, keys, vals, counts):
         f'<stop offset="1" stop-color="{c["sheen_color"]}" stop-opacity="0"/></linearGradient>'
     )
     defs += lin("rule", 22, 0, 878, 0, [("0", c["cyan"], ".55"), (".55", c["violet"], ".28"), ("1", c["pink"], ".08")])
-    defs += (
-        '<linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{c["cyan"]}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{c["cyan"]}" stop-opacity=".10"/>'
-        f'<stop offset="1" stop-color="{c["cyan"]}" stop-opacity="0"/></linearGradient>'
-    )
 
     # header
-    act = section_cfg(CFG, "activity")
     for i, col in enumerate(c["grad"]):
         body += rect(round(22 + (i % 2) * 5.6, 2), round(19 + (i // 2) * 5.6, 2), 4.2, 4.2, col, 1.2)
     body += text(44, 38.5, "PUBLIC ACTIVITY", 18.5, "url(#numGrad)", weight=800, spacing=1.6)
@@ -420,17 +503,18 @@ def board(c, keys, vals, counts):
 
     # stat tiles
     stats = [
-        (f"{active}", "ACTIVE DAYS"),
-        (f"{longest}", "LONGEST STREAK"),
-        (f"{current}", "STREAK AT SNAPSHOT"),
-        (f"{contributions:,}", "VISIBLE CONTRIBUTIONS"),
+        (f"{active}", "ACTIVE DAYS", f"OF {total} DAYS"),
+        (f"{longest}", "LONGEST STREAK", f"{short_date(keys[streak_s]).upper()}–{keys[streak_e]:%d}"),
+        (f"{peak_total}", "PEAK WEEK", f"7-DAY · {short_date(keys[peak_s]).upper()}–{keys[peak_e]:%d}"),
+        (f"{contributions:,}", "VISIBLE CONTRIBUTIONS", "OVER 1 YEAR"),
     ]
     card_y, card_h, card_w, gap = 67, 84, 208, 8
-    for i, (value, label) in enumerate(stats):
+    for i, (value, label, note) in enumerate(stats):
         x = 22 + i * (card_w + gap)
         body += rect(x, card_y, card_w, card_h, c["plate"], 14, f'stroke="{c["line"]}" stroke-width="1"')
         body += text(x + 14, card_y + 24, label, 10.2, c["muted"], weight=700, spacing=1.1, family=MONO)
         body += text(x + 13.5, card_y + 66, value, 31, "url(#numGrad)", weight=800)
+        body += text(x + card_w - 14, card_y + 65, note, 8.2, c["dim"], weight=600, anchor="end", spacing=.9, family=MONO)
         ox, oy = x + 176, card_y + 15
         if i == 0:  # nine-square motif
             lit = {1, 3, 5, 7, 8}
@@ -450,217 +534,178 @@ def board(c, keys, vals, counts):
                 f'<path d="M{ox} {oy + 12} L{ox + 4} {oy + 8} L{ox + 8} {oy + 10} L{ox + 12} {oy + 3} L{ox + 16} {oy + 5}" '
                 'fill="none" stroke="url(#numGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
             )
+        body += f'<rect class="sheen" x="{x + 8}" y="{card_y}" width="54" height="{card_h}" fill="url(#sheenGrad)" style="--i:{i}"/>'
+
+    # waveform section label
+    body += rect(22, 163, 8, 8, "url(#markGrad)", 2)
+    body += text(38, 172, "CONTRIBUTION WAVEFORM", 11.5, c["fg"], weight=700, spacing=1.3, family=MONO)
+    body += text(878, 172, "ONE POINT PER DAY / UTC", 10, c["dim"], weight=600, anchor="end", spacing=1.1, family=MONO)
+
+    # waveform panel
+    panel_x, panel_y, panel_w, panel_h = 18, 182, 864, 270
+    x0, x1 = 66, 858
+    y_top, y_base = 232, 422
+    dx = (x1 - x0) / (total - 1)
+    scale = (y_base - y_top - 8) / max(1, max_count)
+
+    def X(i):
+        return x0 + i * dx
+
+    def Y(v):
+        return y_base - v * scale
+
+    body += rect(panel_x, panel_y, panel_w, panel_h, c["gridbg"], 14, f'stroke="{c["line"]}" stroke-width="1"')
+
+    # month grid + count guides
+    months_seen = set()
+    for i, day in enumerate(keys):
+        if day.day == 1 and day.month not in months_seen:
+            months_seen.add(day.month)
+            mx = round(X(i), 1)
+            body += f'<path d="M{mx} {y_top}V{y_base}" stroke="{c["line"]}" stroke-opacity=".75" stroke-width="1" stroke-dasharray="2 4"/>'
+            body += text(round(mx + 4, 1), 440, MONTH_LABELS[day.month - 1].upper(), 8.8, c["muted"], weight=600, spacing=.5, family=MONO)
+    step = guide_step(max_count)
+    for g in range(step, max_count + 1, step):
+        gy = round(Y(g), 1)
+        body += f'<path d="M{x0} {gy}H{x1}" stroke="{c["line"]}" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 5"/>'
+        body += text(60, round(gy + 2.8, 1), str(g), 8.2, c["dim"], weight=600, anchor="end", family=MONO)
+
+    # longest-streak and peak-week ribbons (nested at the right edge of the year)
+    streak_x = (round(X(streak_s) - dx / 2, 1), round(X(streak_e) + dx / 2, 1))
+    peak_x = (round(X(peak_s) - dx / 2, 1), round(X(peak_e) + dx / 2, 1))
+    body += rect(streak_x[0], y_top, round(streak_x[1] - streak_x[0], 1), y_base + 6 - y_top, c["violet"], 2.5,
+                 f'fill-opacity=".11" stroke="{c["violet"]}" stroke-opacity=".45" stroke-width=".8"')
+    body += rect(streak_x[0], y_top, round(streak_x[1] - streak_x[0], 1), 2.8, c["violet"], 1.4)
+    body += rect(peak_x[0], y_top + 3.4, round(peak_x[1] - peak_x[0], 1), y_base + 6 - y_top - 3.4, c["pink"], 2.5,
+                 f'fill-opacity=".12" stroke="{c["pink"]}" stroke-opacity=".5" stroke-width=".8"')
+    body += rect(peak_x[0], y_top + 3.4, round(peak_x[1] - peak_x[0], 1), 2.8, c["pink"], 1.4)
+
+    # baseline + daily rug (365 ticks; active days recoloured in spectrum order)
+    body += rect(x0, y_base, x1 - x0, 1.1, c["line2"], 0, 'fill-opacity=".75"')
+    body += (
+        f'<path d="M{x0} {y_base + 3.8}H{x1}" fill="none" stroke="{c["muted"]}" stroke-opacity=".45" '
+        f'stroke-width="1" stroke-dasharray="1 {dx - 1:.5f}" stroke-dashoffset="-.5"/>'
+    )
+    ramp = (None, 0.22, 0.48, 0.74, 1.0)
+    for level in range(1, 5):
+        seg = "".join(f"M{X(i):.1f} {y_base + 2.2}v4" for i, v in enumerate(vals) if v == level)
+        if seg:
+            body += f'<path d="{seg}" fill="none" stroke="{lerp_stops(c["grad"], ramp[level])}" stroke-width="1.3"/>'
+
+    # milestone leader lines + ribbon leaders sit under the waveform
+    milestones = window_milestones(keys)
+    marks = [
+        (m, X(m["idx"]), Y(counts[m["idx"]]))
+        for m in milestones
+    ]
+    seats = list(place_milestones([(m, px, py) for m, px, py in marks], x0, x1, y_top, y_base))
+    for m, px, py, cx, cy in seats:
+        if (cx, cy) != (px, py):
+            body += f'<path d="M{cx:.1f} {cy:.1f}L{px:.1f} {py:.1f}" stroke="{c["muted"]}" stroke-opacity=".7" stroke-width=".9"/>'
+
+    # quiet stretch before the first active day, when there is room to say so
+    if first_active is not None and first_active >= 45:
+        end_x = X(first_active) - 10
+        note_x, note_y = x0 + 12, y_base - 13
+        note = f"SILENT · {first_active} DAYS UNTIL {short_date(keys[first_active]).upper()}"
+        body += text(note_x, note_y, note, 8.2, c["dim"], weight=600, spacing=1.1, family=MONO)
+        if end_x > note_x + mono_w(note, 8.2, 1.1) + 14:
+            lx = round(note_x + mono_w(note, 8.2, 1.1) + 8, 1)
+            body += f'<path d="M{lx} {note_y - 3}H{round(end_x, 1)}" stroke="{c["dim"]}" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="1 3"/>'
+
+    # streak + peak labels left of the ribbons, with dashed leaders to the bands
+    ribbon_labels = (
+        (streak_x[0], y_base - 107, c["violet"], "LONGEST STREAK", f"{longest} DAYS"),
+        (peak_x[0], y_base - 63, c["pink"], "PEAK WEEK", f"{peak_total} CONTRIBUTIONS"),
+    )
+    label_end = 754
+    for band_x, ly, col, head, tail in ribbon_labels:
+        body += f'<path d="M{label_end + 6} {ly - 3}H{band_x}" stroke="{col}" stroke-opacity=".62" stroke-width="1" stroke-dasharray="2 2.6" stroke-linecap="round"/>'
+        body += f'<circle cx="{band_x}" cy="{ly - 3}" r="1.8" fill="{col}"/>'
+
+    # spectrum waveform: one path in defs, reused for area fill, halo and crisp stroke
+    line_d, _ = waveform_paths(vals, x0, x1, y_base, scale)
+    defs += f'<path id="wave" d="{line_d}"/>'
+    defs += gradient_stops(c, "waveArea", x1=x0, x2=x1)
+    defs += gradient_stops(c, "waveInk", x1=x0, x2=x1)
+    defs += lin("waveFade", 0, y_base, 0, y_top, [("0", c["cyan"], ".26"), (".55", c["blue"], ".07"), ("1", c["violet"], "0")])
+    body += '<use href="#wave" fill="url(#waveArea)" fill-opacity=".17" stroke="none"/>'
+    body += '<use href="#wave" fill="url(#waveFade)" stroke="none"/>'
+    body += '<use class="waveGlow" href="#wave" fill="none" stroke="url(#waveInk)" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    body += '<use href="#wave" fill="none" stroke="url(#waveInk)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'
+
+    # ribbon labels on top of the waveform
+    for band_x, ly, col, head, tail in ribbon_labels:
         body += (
-            f'<rect class="sheen" x="{x + 8}" y="{card_y}" width="54" height="{card_h}" '
-            f'fill="url(#sheenGrad)" style="--i:{i}"/>'
+            f'<text x="{label_end}" y="{ly}" text-anchor="end" font-family="{MONO}" font-size="8.8" letter-spacing=".8">'
+            f'<tspan fill="{col}" font-weight="800">{escape(head)}</tspan>'
+            f'<tspan fill="{c["muted"]}" font-weight="600"> · {escape(tail)}</tspan></text>'
         )
 
-    # monthly active-day ladders
-    body += rect(22, 168, 8, 8, "url(#markGrad)", 2)
-    body += text(38, 178, "ACTIVE DAYS / LAST 5 MONTHS", 11.5, c["fg"], weight=700, spacing=1.3, family=MONO)
-    body += text(878, 178, "ONE COLUMN PER MONTH / UTC", 10, c["dim"], weight=600, anchor="end", spacing=1.1, family=MONO)
-    m_y, m_h, m_w, m_gap = 191, 107, 164, 9
-    for i, (month, n, days_in_month) in enumerate(monthly):
-        x = 22 + i * (m_w + m_gap)
-        body += rect(x, m_y, m_w, m_h, c["plate"], 12, f'stroke="{c["line"]}" stroke-width="1"')
-        body += text(x + 14, m_y + 21, month.upper(), 10.5, c["muted"], weight=700, spacing=1.6, family=MONO)
-        body += text(x + m_w - 14, m_y + 25, str(n), 22, "url(#numGrad)", weight=800, anchor="end")
-        bx, bw, top, bh, pitch = x + 14, m_w - 28, m_y + 35, 4.6, 6.8
-        level = n / days_in_month * 10
-        for j in range(10):
-            by = top + (9 - j) * pitch
-            body += rect(bx, round(by, 1), bw, bh, c["track"], 2.3)
-            fill = max(0.0, min(1.0, level - j))
-            if fill > 0:
-                fh = round(bh * fill, 2)
-                fy = round(by + bh - fh, 2)
-                full = fill >= 0.999
-                extra = f'fill-opacity="{0.45 + 0.55 * fill:.2f}"' if not full else ""
-                if full:
-                    extra = f'class="led" style="animation-delay:-{(i * 1.7 + (9 - j) * 0.35):.2f}s"'
-                body += rect(bx, fy, bw, fh, "url(#numGrad)", 2.3, extra)
+    # numbered milestone chips: opaque seats with gradient rings, anchor dots on the curve
+    for m, px, py, cx, cy in seats:
+        body += f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7.2" fill="{c["bg0"]}" stroke="url(#waveInk)" stroke-width="1.5"/>'
+        body += text(round(cx, 1), round(cy + 2.6, 1), m["no"], 7.4, c["fg"], weight=700, anchor="middle", spacing=.2, family=MONO)
+    for m, px, py, cx, cy in seats:
+        if (cx, cy) != (px, py):
+            body += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.3" fill="url(#waveInk)" stroke="{c["bg0"]}" stroke-width=".8"/>'
 
-    # contribution trail header + legend
-    body += rect(22, 322, 8, 8, "url(#markGrad)", 2)
-    body += text(38, 332, "CONTRIBUTION TRAIL", 11.5, c["fg"], weight=700, spacing=1.3, family=MONO)
-    legend_right = 874
-    body += text(legend_right, 331.5, "MORE", 9.5, c["dim"], weight=700, anchor="end", spacing=1.1, family=MONO)
-    sx = legend_right - 44 - 57
-    for lvl in range(5):
-        body += rect(sx + lvl * 12, 322, 9, 9, c["cells"][lvl], 2.5)
-    body += text(sx - 10, 331.5, "LESS", 9.5, c["dim"], weight=700, anchor="end", spacing=1.1, family=MONO)
-
-    # calendar panel + grid
-    panel = (18, 344, 864, 148, 12)
-    defs += f'<clipPath id="boardClip"><rect x="{panel[0]}" y="{panel[1]}" width="{panel[2]}" height="{panel[3]}" rx="{panel[4]}"/></clipPath>'
-    defs += '<rect id="cell" width="12" height="12" rx="3"/>'
-    body += rect(panel[0], panel[1], panel[2], panel[3], c["gridbg"], panel[4], f'stroke="{c["line"]}" stroke-width="1"')
-    GX, GY, PX, PY, CELL = 72, 374, 15, 14, 12
-    months = set()
-    for day in keys:
-        col, _ = divmod((day - first).days, 7)
-        x = GX + col * PX
-        if day.day <= 7 and day.month not in months and x < 830:
-            months.add(day.month)
-            body += text(x, 364, day.strftime("%b"), 10.5, c["muted"], weight=600, family=MONO)
-    for row, name in ((0, "SU"), (3, "WE"), (6, "SA")):
-        body += text(60, GY + row * PY + 9.5, name, 9.5, c["dim"], weight=600, anchor="end", spacing=.5, family=MONO)
-
-    # route and timing
-    route, _ = snake_route(keys, vals)
-    centers = [(GX + col * PX + CELL / 2, GY + row * PY + CELL / 2) for col, row in route]
-    cum = [0.0]
-    for a, b in zip(centers, centers[1:]):
-        cum.append(cum[-1] + ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** .5)
-    total_len = cum[-1]
-    route_index = {}
-    for i, cell in enumerate(route):
-        route_index.setdefault(cell, i)
-    active_cells = []
-    for day, v in zip(keys, vals):
-        col, row = divmod((day - first).days, 7)
-        if v > 0:
-            if (col, row) not in route_index:
-                raise ValueError("Snake route missed a lit contribution cell")
-            active_cells.append((col, row, v, route_index[(col, row)]))
-    if len(active_cells) != active:
-        raise ValueError("Snake route does not cover every active day")
-
-    still_groups = {lvl: [] for lvl in range(5)}
-    motion_empty = []
-    for day, v in zip(keys, vals):
-        col, row = divmod((day - first).days, 7)
-        x, y = GX + col * PX, GY + row * PY
-        still_groups[v].append(f'<use href="#cell" x="{x}" y="{y}"/>')
-        if v == 0:
-            motion_empty.append(f'<use href="#cell" x="{x}" y="{y}"/>')
-    still_cells = "".join(
-        f'<g fill="{c["cells"][lvl]}">' + "".join(uses) + "</g>"
-        for lvl, uses in still_groups.items()
-    )
-    motion_cells = f'<g fill="{c["cells"][0]}">' + "".join(motion_empty) + "</g>"
-
-    active_lit = []
-    for col, row, v, ridx in active_cells:
-        x, y = GX + col * PX, GY + row * PY
-        te = cum[ridx] / total_len
-        t1 = round(max(0.004, te - 0.003), 4)
-        t2 = round(min(0.972, te + 0.007), 4)
-        lit = c["cells"][v]
-        eaten = c["cells"][0]
-        active_lit.append(
-            f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="3" fill="{lit}">'
-            f'<animate attributeName="fill" values="{lit};{lit};{eaten};{eaten};{lit}" '
-            f'keyTimes="0;{t1};{t2};0.976;0.992" dur="{CYCLE:g}s" repeatCount="indefinite"/></rect>'
+    # legend inside the panel: two rows of milestones, today marker on the right of row one
+    legend_x, legend_row, legend_y = 36, 0, (202, 217)
+    legend_max = 752
+    for m in milestones:
+        date_s = short_date(m["day"]).upper()
+        width = 17 + mono_w(m["label"], 8.6, .55) + mono_w(" · " + date_s, 8.6, .55)
+        if legend_row == 0 and legend_x + width > legend_max:
+            legend_row, legend_x = 1, 36
+        ly = legend_y[legend_row]
+        body += f'<circle cx="{round(legend_x + 6.5, 1)}" cy="{round(ly - 3.1, 1)}" r="6.4" fill="{c["gridbg"]}" stroke="url(#waveInk)" stroke-width="1.3"/>'
+        body += text(round(legend_x + 6.5, 1), round(ly - .6, 1), m["no"], 7.0, c["fg"], weight=700, anchor="middle", spacing=.2, family=MONO)
+        body += (
+            f'<text x="{round(legend_x + 17, 1)}" y="{ly}" font-family="{MONO}" font-size="8.6" letter-spacing=".55">'
+            f'<tspan fill="{c["fg"]}" font-weight="700">{escape(m["label"])}</tspan>'
+            f'<tspan fill="{c["dim"]}" font-weight="600"> · {escape(date_s)}</tspan></text>'
         )
+        legend_x = round(legend_x + width + 18, 1)
+    today_label = f"TODAY · {short_date(keys[-1]).upper()}"
+    today_w = mono_w(today_label, 8.8, 1.0)
+    body += f'<circle cx="{round(864 - today_w - 9, 1)}" cy="{"198.9"}" r="3" fill="{c["mint"]}"/>'
+    body += text(864, 202, today_label, 8.8, c["mint"], weight=700, anchor="end", spacing=1.0, family=MONO)
 
-    # snake styling: tapered luminous body trailing a glowing head
-    def anim_for(delay):
-        dfrac = delay / CYCLE
-        key_times, values = [0.0], [f"{centers[0][0]:.1f} {centers[0][1]:.1f}"]
-        if dfrac > 0.0005:
-            key_times.append(round(dfrac, 4))
-            values.append(values[0])
-        for i in range(1, len(centers)):
-            kt = cum[i] / total_len + dfrac
-            if kt > 1.0 + 1e-9:
-                break
-            key_times.append(round(min(1.0, kt), 4))
-            values.append(f"{centers[i][0]:.1f} {centers[i][1]:.1f}")
-            if kt >= 1.0:
-                break
-        if key_times[-1] < 1.0:
-            key_times.append(1.0)
-            values.append(values[-1])
-        return (
-            f'<animateTransform attributeName="transform" type="translate" calcMode="linear" '
-            f'values="{";".join(values)}" keyTimes="{";".join(f"{t:.4f}" for t in key_times)}" '
-            f'dur="{CYCLE:g}s" repeatCount="indefinite"/>'
-        )
-
-    seg_delay = CYCLE * 14.5 / total_len
-    sizes = {1: 11.4, 2: 10.6, 3: 9.8, 4: 8.8, 5: 7.6, 6: 6.2}
-
-    def snake_group(animated):
-        parts = []
-        for k in range(6, 0, -1):  # tail first
-            col = c["snake"][6 - k]
-            size = sizes[k]
-            x0, y0 = centers[0]
-            transform = f'transform="translate({x0:.1f} {y0:.1f})"'
-            anim = anim_for(k * seg_delay) if animated else ""
-            parts.append(
-                f'<g {transform}>{anim}'
-                f'<rect x="{-size / 2:.2f}" y="{-size / 2:.2f}" width="{size}" height="{size}" rx="{size * .34:.2f}" fill="{col}"/></g>'
-            )
-        halo_delay = seg_delay * 0.4
-        x0, y0 = centers[0]
-        parts.append(
-            f'<g transform="translate({x0:.1f} {y0:.1f})">{anim_for(halo_delay) if animated else ""}'
-            f'<rect x="-11" y="-11" width="22" height="22" rx="8" fill="{c["snake_glow"]}" opacity="{c["snake_glow_op"]}"/></g>'
-        )
-        parts.append(
-            f'<g transform="translate({x0:.1f} {y0:.1f})">{anim_for(0) if animated else ""}'
-            f'<rect x="-7" y="-7" width="14" height="14" rx="4.6" fill="{c["snake_head"]}" stroke="{c["snake_stroke"]}" stroke-width="1.1"/>'
-            f'<rect x="-2.2" y="-2.2" width="4.4" height="4.4" rx="1.4" fill="{c["snake_glow"]}"/></g>'
-        )
-        return "".join(parts)
-
-    def snake_at(route_positions):
-        parts = []
-        for k in range(6, -1, -1):
-            if k == 0:
-                cx, cy = centers[route_positions[0]]
-                parts.append(
-                    f'<g transform="translate({cx:.1f} {cy:.1f})">'
-                    f'<rect x="-11" y="-11" width="22" height="22" rx="8" fill="{c["snake_glow"]}" opacity="{c["snake_glow_op"]}"/>'
-                    f'<rect x="-7" y="-7" width="14" height="14" rx="4.6" fill="{c["snake_head"]}" stroke="{c["snake_stroke"]}" stroke-width="1.1"/>'
-                    f'<rect x="-2.2" y="-2.2" width="4.4" height="4.4" rx="1.4" fill="{c["snake_glow"]}"/></g>'
-                )
-            else:
-                cx, cy = centers[route_positions[k]]
-                size = sizes[k]
-                col = c["snake"][6 - k]
-                parts.append(
-                    f'<g transform="translate({cx:.1f} {cy:.1f})">'
-                    f'<rect x="{-size / 2:.2f}" y="{-size / 2:.2f}" width="{size}" height="{size}" rx="{size * .34:.2f}" fill="{col}"/></g>'
-                )
-        return "".join(parts)
-
-    last_active_index = max(ridx for *_, ridx in active_cells)
-    still_positions = [max(0, last_active_index - k) for k in range(7)]
-    still = f'<g class="still">{still_cells}{snake_at(still_positions)}</g>'
-    motion = (
-        '<g class="motion">'
-        f'<g clip-path="url(#boardClip)"><rect class="sweep" x="18" y="344" width="110" height="148" fill="url(#sweepGrad)"/></g>'
-        f'{motion_cells}{"".join(active_lit)}'
-        '<g class="snake" clip-path="url(#boardClip)">'
-        f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.024;0.95;0.996" dur="{CYCLE:g}s" repeatCount="indefinite"/>'
-        f"{snake_group(True)}</g></g>"
-    )
-    body += still + motion
+    # today beacon at the right edge of the year
+    body += f'<path class="todayLine" d="M{x1} {y_top}V{y_base + 5}" stroke="{c["mint"]}" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2.2 3"/>'
+    body += f'<circle class="beaconPulse" cx="{x1}" cy="{y_base}" r="3.1" fill="none" stroke="{c["mint"]}" stroke-width="1.3"/>'
+    body += f'<circle class="beacon" cx="{x1}" cy="{y_base}" r="3.1" fill="{c["mint"]}"/>'
 
     # footer line
     window = f"{keys[0]:%d %b %Y} – {keys[-1]:%d %b %Y}".upper()
-    body += text(22, 518, f"PUBLIC GITHUB CALENDAR / {window} UTC", 10, c["dim"], weight=600, spacing=.8, family=MONO)
-    body += text(878, 518, f"SNAKE · {active} SQUARES · {CYCLE:g}s LOOP", 10, c["dim"], weight=600, anchor="end", spacing=.8, family=MONO)
+    body += text(22, 478, f"PUBLIC GITHUB CALENDAR / {window} UTC", 10, c["dim"], weight=600, spacing=.8, family=MONO)
+    body += text(878, 478, f"WAVEFORM · {total} DAYS · {active} ACTIVE · LIVE", 10, c["dim"], weight=600, anchor="end", spacing=.8, family=MONO)
 
     css = (
-        ".motion{display:inline}.still{display:none}"
-        ".led{animation:led 6s ease-in-out infinite}"
-        "@keyframes led{0%,100%{opacity:1}50%{opacity:.62}}"
-        ".sweep{animation:sweep 12s linear infinite}"
-        "@keyframes sweep{0%{transform:translateX(-140px)}100%{transform:translateX(940px)}}"
+        ".waveGlow{opacity:.2;animation:waveGlow 5.6s ease-in-out infinite}"
+        "@keyframes waveGlow{0%,100%{opacity:.13}50%{opacity:.36}}"
+        ".beaconPulse{animation:beaconPulse 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}"
+        "@keyframes beaconPulse{0%{opacity:.95;transform:scale(1)}70%{opacity:.15;transform:scale(2.8)}100%{opacity:0;transform:scale(2.8)}}"
+        ".beacon{animation:beacon 3.2s ease-in-out infinite}"
+        "@keyframes beacon{0%,100%{opacity:1}50%{opacity:.55}}"
+        ".todayLine{animation:march 1.6s linear infinite}"
+        "@keyframes march{to{stroke-dashoffset:-10.4}}"
         ".sheen{opacity:0;animation:sheen 9s ease-in-out infinite;animation-delay:calc(var(--i,0)*1.25s + 2.4s)}"
         "@keyframes sheen{0%{opacity:0;transform:translateX(-30px)}5%{opacity:1}14%{opacity:.9;transform:translateX(150px)}20%,100%{opacity:0;transform:translateX(160px)}}"
-        "@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}.led,.sweep,.sheen{animation:none}.sheen{opacity:0}}"
+        "@media(prefers-reduced-motion:reduce){.waveGlow,.beaconPulse,.beacon,.todayLine,.sheen{animation:none}"
+        ".beaconPulse{opacity:0}.sheen{opacity:0}}"
     )
-    act = section_cfg(CFG, "activity")
+    milestone_text = "; ".join(
+        f"{m['no']} {m['label']} on {short_date(m['day'])} ({counts[m['idx']]} contribution{'s' if counts[m['idx']] != 1 else ''})" for m in milestones
+    )
     summary = (
-        f"{active} active days. Longest streak {longest} days. Streak at snapshot {current} day{'s' if current != 1 else ''}. "
-        f"{contributions:,} visible contributions over {total} days. Recent monthly active days: "
-        + ", ".join(f"{m} {n}" for m, n, _ in monthly)
-        + f". A glowing snake glides through the grid and eats all {active} lit squares once per {CYCLE:g}-second loop."
+        f"{active} active days out of {total}; {contributions:,} visible contributions. "
+        f"Peak day {max_count} on {short_date(keys[max_idx])}. Longest streak {longest} days ({short_date(keys[streak_s])} to {short_date(keys[streak_e])}). "
+        f"Peak week {peak_total} contributions ({short_date(keys[peak_s])} to {short_date(keys[peak_e])}). "
+        + (f"Milestones on the curve: {milestone_text}. " if milestone_text else "")
+        + (f"The first {first_active} days are silent. " if first_active else "")
+        + f"A smooth spectrum waveform plots each day's count, with a pulsing today beacon on {short_date(keys[-1])}."
     )
     return document(W, H, f"{act['ar']} · Public GitHub activity", f"{act['ar']} — {summary}", c, defs, body, css=css, rx=20), summary
 
@@ -817,6 +862,14 @@ def main():
     keys = validate(snapshot)
     vals = [snapshot["days"][d.isoformat()] for d in keys]
     counts = [snapshot["counts"][d.isoformat()] for d in keys]
+    stats = {
+        "keys": keys,
+        "vals": vals,
+        "counts": counts,
+        "active": sum(v > 0 for v in vals),
+        "contributions": sum(counts),
+        "longest": streak_span(vals)[0],
+    }
     if not args.activity_only:
         portrait_jpeg = b64encode((DATA / "portrait-detail.jpg").read_bytes()).decode("ascii")
     outputs = {}
@@ -824,7 +877,7 @@ def main():
         chart, summary = board(c, keys, vals, counts)
         outputs[f"activity-{theme}.svg"] = chart
         if not args.activity_only:
-            outputs[f"hero-{theme}.svg"] = hero(c, portrait_jpeg, CFG)
+            outputs[f"hero-{theme}.svg"] = hero(c, portrait_jpeg, CFG, stats)
             outputs[f"footer-{theme}.svg"] = footer(c, CFG)
     # Generate everything before replacing existing assets; fail-closed on malformed calendar data.
     for name, content in outputs.items():
