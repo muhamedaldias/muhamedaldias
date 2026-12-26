@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "profile": {
+    "name_en": "Muhammad Faisal Al-Da’is",
+    "short_en": "Muhammad Faisal",
+    "name_ar": "محمد فيصل",
+    "handle": "muhamedaldias",
+    "repo": "muhamedaldias/muhamedaldias",
+    "raw_base": "https://raw.githubusercontent.com/muhamedaldias/muhamedaldias",
+    "brand": "SIGNAL / SPECTRUM",
+    "ident": "IDENT / 002",
+    "build": "SPECTRUM BUILD / 003",
+    "since": "EST. JUN 2026",
+    "kicker": "OFFLINE VISION · LANGUAGE TOOLING · ON-DEVICE",
+    "wordmark": "Muhammad"
+  },
+  "tagline": {
+    "en": "I build offline vision tools and Arabic–English software.",
+    "ar": "أبني أدوات رؤية دون اتصال، وبرمجيات عربية–إنجليزية."
+  },
+  "motto": {
+    "en": "Signal before noise.",
+    "ar": "الإشارة قبل الضجيج."
+  },
+  "now": {
+    "label_en": "NOW",
+    "label_ar": "الآن",
+    "en": "Building Arabic Compiler G11 — an Arabic-first language.",
+    "ar": "أبني «مترجم G11» — لغة برمجة عربية أولى.",
+    "repo": "arabic-compiler-g11",
+    "updated": "2026-12-25",
+    "auto": {
+      "source": "github",
+      "owner": "muhamedaldias",
+      "exclude": [
+        "muhamedaldias"
+      ],
+      "targets": {
+        "ugritic": {
+          "en": "Building Ugritic — offline Ugaritic sign recognition.",
+          "ar": "أبني «أوغاريتك» — قراءة العلامات الأوغاريتية دون اتصال."
+        },
+        "arabic-compiler-g11": {
+          "en": "Building Arabic Compiler G11 — an Arabic-first language.",
+          "ar": "أبني «مترجم G11» — لغة برمجة عربية أولى."
+        }
+      },
+      "fallback": {
+        "en": "Latest signal — {repo}.",
+        "ar": "آخر إشارة — {repo}."
+      }
+    }
+  },
+  "about": {
+    "log": [
+      {
+        "tag": "HEAD → SIGNAL",
+        "en": "Contribution squares become the profile itself",
+        "compact": [
+          "Contribution squares become the profile",
+          "itself"
+        ]
+      },
+      {
+        "tag": "VISION",
+        "en": "Ugritic sign recognition, on device",
+        "compact": [
+          "Ugritic sign recognition, on device"
+        ]
+      },
+      {
+        "tag": "INTERFACES",
+        "en": "Lumen: layers, masks, and browser-based image editing",
+        "compact": [
+          "Lumen: layers, masks, and",
+          "browser-based image editing"
+        ]
+      },
+      {
+        "tag": "WORKFLOWS",
+        "en": "Checks and tooling for Arabic ↔ English translation",
+        "compact": [
+          "Checks and tooling for Arabic ↔ English",
+          "translation"
+        ]
+      },
+      {
+        "tag": "RESEARCH",
+        "en": "CulturalDNA: inspectable taste recommendations",
+        "compact": [
+          "CulturalDNA: inspectable taste",
+          "recommendations"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "about",
+      "no": "01",
+      "ar": "عنّي",
+      "en": "ABOUT",
+      "command": "git log --graph",
+      "meta": "05 NODES"
+    },
+    {
+      "id": "stack",
+      "no": "02",
+      "ar": "العدّة",
+      "en": "STACK",
+      "command": "ls ~/stack",
+      "meta": "08 TOOLS"
+    },
+    {
+      "id": "activity",
+      "no": "03",
+      "ar": "النبض",
+      "en": "ACTIVITY",
+      "command": "public contribution calendar",
+      "meta": "365 DAYS"
+    },
+    {
+      "id": "projects",
+      "no": "04",
+      "ar": "الأعمال",
+      "en": "PROJECTS",
+      "command": "open ./selected-work",
+      "meta": "04 SELECTED"
+    }
+  ],
+  "projects": [
+    {
+      "no": "01",
+      "tag_en": "OFFLINE VISION",
+      "name": "Ugritic",
+      "url": "https://github.com/muhamedaldias/ugritic",
+      "desc_en": "Offline Ugaritic sign recognition, on device — YOLO26m detection and LiteRT inference."
+    },
+    {
+      "no": "02",
+      "tag_en": "BROWSER EDITOR",
+      "name": "Lumen",
+      "url": "https://github.com/muhamedaldias/luen",
+      "desc_en": "Raster editing with layers, masks, typography and on-device background removal."
+    },
+    {
+      "no": "03",
+      "tag_en": "LANGUAGE TOOLING",
+      "name": "EN ↔ Arabic Translation Pack",
+      "url": "https://github.com/muhamedaldias/translator",
+      "desc_en": "Portable, key-free translation workflow with terminology, protected placeholders and MQM gates."
+    },
+    {
+      "no": "04",
+      "tag_en": "RESEARCH PROTOTYPE",
+      "name": "CulturalDNA",
+      "url": "https://github.com/muhamedaldias/culturaldna-matchmaker",
+      "desc_en": "Inspectable taste signals and the reasoning behind brand-partnership recommendations."
+    }
+  ],
+  "footer": {
+    "command": "git push origin main",
+    "end_label": "SIGNAL / END OF TRANSMISSION",
+    "status": "Everything up-to-date",
+    "signature_en": "Muhammad Faisal",
+    "seal_ar": "محمد فيصل",
+    "seal_sub": "SIGNAL · 002",
+    "closing_ar": "موقّع، مختوم، ومُرسَل في ضوء الطيف.",
+    "closing_en": "SIGNED, SEALED, TRANSMITTED IN SPECTRUM LIGHT.",
+    "ink_note": "SIGNED IN SPECTRUM INK"
+  },
+  "social": [
+    {
+      "label": "Portfolio",
+      "url": "https://muhamedaldias-portfolio.vercel.app/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/muhammed-aldias"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/muhamedaldias"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/muhamedaldias/"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open the live preview",
+      "href": "./signal-preview.html"
+    },
+    {
+      "label": "How it works",
+      "href": "./START-HERE.md"
+    }
+  ]
+}

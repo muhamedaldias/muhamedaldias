@@ -4,6 +4,9 @@ from html import escape
 
 SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'Cascadia Code',Consolas,'Liberation Mono',Menlo,monospace"
+# Live Arabic text stays text (selectable and accessible); GitHub serves SVGs as <img>,
+# so the font stack leans on faces shipped with Windows, macOS, Android and Linux.
+ARABIC = "'Segoe UI','Noto Sans Arabic','Geeza Pro','Tahoma','Arial',sans-serif"
 
 # Two palettes of the same system: Midnight Aurora (dark) and Porcelain Dawn (light).
 THEMES = {
@@ -72,6 +75,21 @@ def text(x, y, value, size, fill, weight=None, anchor=None, spacing=None, family
         a += f' letter-spacing="{spacing}"'
     if family:
         a += f' font-family="{family}"'
+    if extra:
+        a += " " + extra
+    return a + f">{escape(str(value))}</text>"
+
+
+def arabic(x, y, value, size, fill, weight=None, anchor=None, extra=""):
+    """Right-to-left live Arabic text in the shared Arabic-capable font stack."""
+    a = (
+        f'<text class="ar" x="{x}" y="{y}" fill="{fill}" font-size="{size}" '
+        f'font-family="{ARABIC}" direction="rtl" lang="ar"'
+    )
+    if weight is not None:
+        a += f' font-weight="{weight}"'
+    if anchor:
+        a += f' text-anchor="{anchor}"'
     if extra:
         a += " " + extra
     return a + f">{escape(str(value))}</text>"
