@@ -12,6 +12,11 @@ ARABIC = "'Segoe UI','Noto Sans Arabic','Geeza Pro','Tahoma','Arial',sans-serif"
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
+# Story rhythm shared by the SVG signal path (segment widths and blip duration) and the
+# preview cinematic score (chapter dwells): one narrative, one clock.
+CHAPTERS = ("about", "stack", "activity", "projects")
+CHAPTER_DWELL_MS = {"about": 3000, "stack": 2700, "activity": 3000, "projects": 2900}
+
 
 def roman_numeral(value):
     """Return the Roman numeral for 1..10 (the profile has at most four chapters)."""
