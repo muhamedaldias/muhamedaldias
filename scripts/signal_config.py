@@ -8,10 +8,12 @@ from datetime import date
 from pathlib import Path
 
 from tech_icons import BRAND, USAGE
+from signal_theme import arabic_indic, roman_numeral
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config.json"
 SECTION_IDS = ("about", "stack", "activity", "projects")
+STAGES = ("CAPTURE", "DECODE", "PULSE", "TRANSMIT")
 LAYER_IDS = ("languages", "frameworks", "tools", "cloud")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -99,6 +101,7 @@ def validate(cfg):
     for block, limits in (
         ("tagline", (("en", 60), ("ar", 56))),
         ("motto", (("en", 24), ("ar", 24))),
+        ("story", (("en", 24), ("ar", 24))),
     ):
         for key, limit in limits:
             _text(cfg.get(block), key, block, max_len=limit)
@@ -157,12 +160,26 @@ def validate(cfg):
     sections = _section_map(cfg)
     for sid, sec in sections.items():
         where = f"sections[{sid}]"
-        if not re.fullmatch(r"\d{2}", _text(sec, "no", where, max_len=2)):
+        chapter = SECTION_IDS.index(sid) + 1
+        no = _text(sec, "no", where, max_len=2)
+        if not re.fullmatch(r"\d{2}", no):
             raise ConfigError(f"{where}.no must be two digits")
+        if no != f"{chapter:02d}":
+            raise ConfigError(f"{where}.no must be {chapter:02d} for {sid}")
+        if _text(sec, "no_ar", where, max_len=2) != arabic_indic(no):
+            raise ConfigError(f"{where}.no_ar must match {sid} as Arabic-Indic digits")
+        if _text(sec, "roman", where, max_len=4) != roman_numeral(chapter):
+            raise ConfigError(f"{where}.roman must be {roman_numeral(chapter)} for {sid}")
+        stage = _text(sec, "stage_en", where, max_len=12)
+        if stage != STAGES[chapter - 1]:
+            raise ConfigError(f"{where}.stage_en must be {STAGES[chapter - 1]} for {sid}")
+        _text(sec, "stage_ar", where, max_len=12)
         _text(sec, "ar", where, max_len=18)
         _text(sec, "en", where, max_len=16)
         _text(sec, "command", where, max_len=36)
         _text(sec, "meta", where, max_len=24)
+        _text(sec, "beat_en", where, max_len=110)
+        _text(sec, "beat_ar", where, max_len=110)
 
     stack = cfg.get("stack")
     layers = stack.get("layers") if isinstance(stack, dict) else None

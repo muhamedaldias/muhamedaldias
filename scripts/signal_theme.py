@@ -8,19 +8,39 @@ MONO = "ui-monospace,SFMono-Regular,'Cascadia Code',Consolas,'Liberation Mono',M
 # so the font stack leans on faces shipped with Windows, macOS, Android and Linux.
 ARABIC = "'Segoe UI','Noto Sans Arabic','Geeza Pro','Tahoma','Arial',sans-serif"
 
+# Chapter numerals shared by validation, artwork and preview copy.
+ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def roman_numeral(value):
+    """Return the Roman numeral for 1..10 (the profile has at most four chapters)."""
+    if not 1 <= int(value) <= len(ROMAN):
+        raise ValueError(f"Roman numeral out of range: {value}")
+    return ROMAN[int(value) - 1]
+
+
+def arabic_indic(value):
+    """Render ASCII digits as Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩)."""
+    return str(value).translate(ARABIC_DIGITS)
+
+
 # Two palettes of the same system: Midnight Aurora (dark) and Porcelain Dawn (light).
+# Every text token and gradient stop clears WCAG AA (4.5:1) on bg0, bg1, plate, plate2,
+# gridbg and over each aura glow; light accents and gradients are deliberately deeper
+# than decorative fills, and the dark aura stays low enough to keep dim text legible.
 THEMES = {
     "dark": {
         "bg0": "#05070f", "bg1": "#0c1430", "plate": "#0f1730", "plate2": "#151f40",
         "line": "#2b3868", "line2": "#3d4e8c",
-        "fg": "#eef2ff", "muted": "#97a4d2", "dim": "#6c79a8",
+        "fg": "#eef2ff", "muted": "#97a4d2", "dim": "#8794c4",
         "cyan": "#5ee7ff", "blue": "#6f97ff", "violet": "#a184ff", "pink": "#ff7bcd", "mint": "#6ef2c4",
-        "grad": ("#5ee7ff", "#5b8cff", "#9d7bff", "#ff77c8"),
+        "grad": ("#5ee7ff", "#6594ff", "#a68cff", "#ff77c8"),
         "tags": ("#5ee7ff", "#7fa6ff", "#b9a2ff", "#ff8fd4", "#6ef2c4"),
         "cells": ("#131b38", "#20428f", "#3f63e8", "#8a63ff", "#ff6fc8"),
         "track": "#1a2446",
         "gridbg": "#09112a",
-        "aura": (".30", ".18", ".14"),
+        "aura": (".12", ".16", ".14"),
         "edge_a": ".85",
         "dot_op": ".08",
         "portrait": ("#060a1e", "#111b52", "#25399b", "#3c5ddd", "#4f9bff", "#86e2ff", "#f5efff"),
@@ -35,10 +55,10 @@ THEMES = {
     "light": {
         "bg0": "#e9edff", "bg1": "#fcfdff", "plate": "#ffffff", "plate2": "#f5f7ff",
         "line": "#d3daf3", "line2": "#b8c5ee",
-        "fg": "#111834", "muted": "#56628e", "dim": "#7f8ab3",
-        "cyan": "#0b93b5", "blue": "#3d66ea", "violet": "#7a52ff", "pink": "#d93f9d", "mint": "#0b9e7c",
-        "grad": ("#0e9fc4", "#4a72f5", "#8a5cff", "#e14fa8"),
-        "tags": ("#087c99", "#2f55cf", "#6438e8", "#bd2a80", "#087f64"),
+        "fg": "#111834", "muted": "#46527d", "dim": "#4d5983",
+        "cyan": "#04647a", "blue": "#2a4fd0", "violet": "#5f34e3", "pink": "#a8237a", "mint": "#056a53",
+        "grad": ("#04647a", "#2a4fd0", "#5f34e3", "#a8237a"),
+        "tags": ("#04647a", "#2a4fd0", "#5f34e3", "#a8237a", "#056a53"),
         "cells": ("#e2e8f8", "#a9c5ff", "#6c8dff", "#7b5cff", "#e14fa8"),
         "track": "#e9edfb",
         "gridbg": "#f5f7ff",
