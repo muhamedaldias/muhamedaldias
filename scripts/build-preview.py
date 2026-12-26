@@ -2,17 +2,23 @@
 """Embed the local SVGs, config-driven copy and brand icons into a portable, offline preview."""
 import json
 import re
-from html import escape
+from base64 import b64encode
+from html import escape, unescape
 from pathlib import Path
 
 from signal_config import load_config, section as section_cfg
 from signal_theme import write_asset
-from tech_icons import ICONS, STACK
+from tech_icons import BRAND, ICONS
 
 ROOT = Path(__file__).resolve().parent.parent
 SQUARES = ROOT / "assets" / "squares"
+PLATES = ROOT / "assets" / "plates"
 CFG = load_config()
 PROFILE = CFG["profile"]
+LAYER_LABELS = {"languages": "LANGUAGES", "frameworks": "FRAMEWORKS", "tools": "TOOLS", "cloud": "CLOUD"}
+LAYER_VARS = ("var(--cyan)", "var(--blue)", "var(--violet)", "var(--pink)")
+USAGE_WORD = {"daily": "daily", "building": "building now", "learning": "learning now"}
+USAGE_VAR = {"daily": "var(--mint)", "building": "var(--violet)", "learning": "var(--pink)"}
 STRIP_ASSETS = (
     "hero", "activity", "footer", "readme-now", "readme-now-compact",
     "readme-head-about", "readme-head-about-compact", "readme-head-stack", "readme-head-stack-compact",
@@ -25,18 +31,48 @@ def desc_of(asset):
     found = re.search(r"<desc[^>]*>(.*?)</desc>", raw, re.S)
     if not found:
         raise ValueError(f"{asset}-dark.svg has no <desc>")
-    return found.group(1)
+    return " ".join(unescape(found.group(1)).split())
 
 
 def stack_chips():
-    chips = []
-    for name, slug, dark, light in STACK:
-        chips.append(
-            f'<span class="chip" style="--brand-dark:{dark};--brand-light:{light}">'
-            f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[slug]}"/></svg>'
-            f"<b>{escape(name)}</b></span>"
+    """Four spectral layer lanes; every tool carries its real brand mark and honest usage word."""
+    groups = []
+    for li, layer in enumerate(CFG["stack"]["layers"]):
+        chips = []
+        for item in layer["items"]:
+            slug, usage = item["slug"], item["usage"]
+            label, dark, light = BRAND[slug]
+            chips.append(
+                f'<span class="chip" style="--brand-dark:{dark};--brand-light:{light};--usage:{USAGE_VAR[usage]}">'
+                f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[slug]}"/></svg>'
+                f'<span class="chip-text"><b>{escape(label)}</b>'
+                f'<small class="mono"><i aria-hidden="true"></i>{USAGE_WORD[usage]}</small></span></span>'
+            )
+        name = LAYER_LABELS[layer["id"]]
+        groups.append(
+            f'<article class="layer" style="--accent:{LAYER_VARS[li % len(LAYER_VARS)]}">'
+            f'<h3 class="mono"><span>LAYER {li + 1:02d}</span><b>{name}</b><i>{len(layer["items"]):02d}</i></h3>'
+            f'<div class="chips">{"".join(chips)}</div></article>'
         )
-    return "".join(chips)
+    return '<div class="layers">' + "".join(groups) + "</div>"
+
+
+def plates_html():
+    """Field plates embedded as JPEG data URIs so the preview stays a single offline file."""
+    figures = []
+    for plate in CFG["plates"]:
+        path = PLATES / plate["file"]
+        if not path.exists():
+            raise SystemExit(f"missing plate image: {path.name}")
+        data = b64encode(path.read_bytes()).decode("ascii")
+        figures.append(
+            f'<figure class="plate"><a href="{escape(plate["url"], quote=True)}">'
+            f'<img src="data:image/jpeg;base64,{data}" width="780" height="516" loading="lazy" decoding="async" '
+            f'alt="{escape(plate["alt"], quote=True)}"></a>'
+            f'<figcaption><span class="plate-tag mono"><b>{escape(plate["no"])}</b> · {escape(plate["tag"])}</span>'
+            f'<p>{escape(plate["caption"])}</p></figcaption></figure>'
+        )
+    return '<div class="plates">' + "".join(figures) + "</div>"
 
 
 def logs_html():
@@ -103,6 +139,7 @@ def main():
         "__TAGLINE_AR__": escape(tagline["ar"]),
         "__LOGS_HTML__": logs_html(),
         "__PROJECT_CARDS__": project_cards(),
+        "__PLATES_HTML__": plates_html(),
         "__SOCIAL_LINKS__": social_links(),
         "__NOW_STRIP__": strip_picture(
             "readme-now", "readme-now-compact", f"{now['label_en']} · {now['label_ar']} — {now['en']} / {now['ar']}", "now"
