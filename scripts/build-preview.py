@@ -7,7 +7,7 @@ from html import escape, unescape
 from pathlib import Path
 
 from signal_config import load_config, section as section_cfg
-from signal_theme import write_asset
+from signal_theme import CHAPTERS, arabic_indic, roman_numeral, write_asset
 from tech_icons import BRAND, ICONS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,6 +17,7 @@ CFG = load_config()
 PROFILE = CFG["profile"]
 LAYER_LABELS = {"languages": "LANGUAGES", "frameworks": "FRAMEWORKS", "tools": "TOOLS", "cloud": "CLOUD"}
 LAYER_VARS = ("var(--cyan)", "var(--blue)", "var(--violet)", "var(--pink)")
+CH_VARS = {"about": "var(--cyan)", "stack": "var(--blue)", "activity": "var(--violet)", "projects": "var(--pink)"}
 USAGE_WORD = {"daily": "daily", "building": "building now", "learning": "learning now"}
 USAGE_VAR = {"daily": "var(--mint)", "building": "var(--violet)", "learning": "var(--pink)"}
 STRIP_ASSETS = (
@@ -57,6 +58,48 @@ def stack_chips():
     return '<div class="layers">' + "".join(groups) + "</div>"
 
 
+def ordered_sections():
+    by_id = {sec["id"]: sec for sec in CFG["sections"]}
+    return [by_id[sid] for sid in CHAPTERS]
+
+
+def chapter_nav():
+    """Desktop rail: chapter navigation with Roman badge, stage and Arabic-Indic folio."""
+    links = []
+    for sec in ordered_sections():
+        links.append(
+            f'<a class="ch-link" href="#{sec["id"]}" style="--ch:{CH_VARS[sec["id"]]}">'
+            f'<span class="ch-roman">{sec["roman"]}</span>'
+            f'<span class="ch-name">{escape(sec["en"].capitalize())}<small class="mono">{escape(sec["stage_en"])}</small></span>'
+            f'<span class="ch-folio mono" lang="ar" dir="rtl">{escape(sec["no_ar"])}</span></a>'
+        )
+    return '<nav class="chapters" aria-label="Signal path chapters">' + "".join(links) + "</nav>"
+
+
+def chapter_band():
+    """Mobile only (<=650px): horizontally scrolling chapter pills with a soft edge fade."""
+    links = []
+    for sec in ordered_sections():
+        links.append(
+            f'<a href="#{sec["id"]}" style="--ch:{CH_VARS[sec["id"]]}">'
+            f'<b>{sec["roman"]}</b><span>{escape(sec["en"].capitalize())}</span>'
+            f'<em lang="ar" dir="rtl">{escape(sec["no_ar"])}</em></a>'
+        )
+    return '<nav class="chapter-band" aria-label="Signal path chapters">' + "".join(links) + "</nav>"
+
+
+def beat_html(section_id):
+    """Bilingual editorial beat that opens each chapter right after its strip."""
+    sec = section_cfg(CFG, section_id)
+    return (
+        f'<div class="beat" style="--ch:{CH_VARS[section_id]}">'
+        f'<span class="beat-tag mono"><b>{escape(sec["roman"])}</b> · {escape(sec["stage_en"])} · '
+        f'<span lang="ar" dir="rtl">{escape(sec["stage_ar"])}</span> · <em>{escape(sec["no_ar"])}</em></span>'
+        f'<p class="beat-en">{escape(sec["beat_en"])}</p>'
+        f'<p class="beat-ar" lang="ar" dir="rtl">{escape(sec["beat_ar"])}</p></div>'
+    )
+
+
 def plates_html():
     """Field plates embedded as JPEG data URIs so the preview stays a single offline file."""
     figures = []
@@ -69,7 +112,9 @@ def plates_html():
             f'<figure class="plate"><a href="{escape(plate["url"], quote=True)}">'
             f'<img src="data:image/jpeg;base64,{data}" width="780" height="516" loading="lazy" decoding="async" '
             f'alt="{escape(plate["alt"], quote=True)}"></a>'
-            f'<figcaption><span class="plate-tag mono"><b>{escape(plate["no"])}</b> · {escape(plate["tag"])}</span>'
+            f'<figcaption><span class="plate-tag mono"><b>{arabic_indic(plate["no"])}</b>'
+            f'<i class="leader" aria-hidden="true"></i>FIELD PLATE</span>'
+            f'<strong class="plate-title">{escape(plate["tag"])}</strong>'
             f'<p>{escape(plate["caption"])}</p></figcaption></figure>'
         )
     return '<div class="plates">' + "".join(figures) + "</div>"
@@ -84,10 +129,15 @@ def logs_html():
 
 def project_cards():
     cards = []
-    for project in CFG["projects"]:
+    for i, project in enumerate(CFG["projects"]):
+        ch = LAYER_VARS[i % len(LAYER_VARS)]
         cards.append(
-            f'<a href="{escape(project["url"], quote=True)}"><small>{escape(project["no"])} / {escape(project["tag_en"])}</small>'
-            f'<br><strong>{escape(project["name"])} ↗</strong><p>{escape(project["desc_en"])}</p></a>'
+            f'<a href="{escape(project["url"], quote=True)}" style="--ch:{ch}">'
+            f'<span class="card-top mono"><b>{roman_numeral(int(project["no"]))}</b>'
+            f'<span class="card-tag">{escape(project["tag_en"])}</span>'
+            f'<i class="leader" aria-hidden="true"></i>'
+            f'<span class="card-arrow" aria-hidden="true">↗</span></span>'
+            f'<strong>{escape(project["name"])}</strong><p>{escape(project["desc_en"])}</p></a>'
         )
     return "\n".join(cards)
 
@@ -109,7 +159,10 @@ def strip_picture(asset, compact_asset, alt, extra_class=""):
 
 def strip_alt(section_id):
     sec = section_cfg(CFG, section_id)
-    return f"{sec['no']} · {sec['ar']} · {sec['en']} / {sec['command']} — {sec['meta']}"
+    return (
+        f"Chapter {sec['roman']} · {sec['ar']} ({sec['en']}) · {sec['stage_en']} / {sec['stage_ar']} — "
+        f"{sec['command']} · {sec['meta']}. {sec['beat_en']} / {sec['beat_ar']}"
+    )
 
 
 def section_label(section_id):
@@ -137,6 +190,12 @@ def main():
         "__IDENT_TAIL__": escape(PROFILE["ident"].rpartition("/")[2].strip()),
         "__TAGLINE_EN__": escape(tagline["en"]),
         "__TAGLINE_AR__": escape(tagline["ar"]),
+        "__CHAPTER_NAV__": chapter_nav(),
+        "__CHAPTER_BAND__": chapter_band(),
+        "__BEAT_ABOUT__": beat_html("about"),
+        "__BEAT_STACK__": beat_html("stack"),
+        "__BEAT_ACTIVITY__": beat_html("activity"),
+        "__BEAT_PROJECTS__": beat_html("projects"),
         "__LOGS_HTML__": logs_html(),
         "__PROJECT_CARDS__": project_cards(),
         "__PLATES_HTML__": plates_html(),
